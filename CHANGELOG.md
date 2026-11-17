@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Windows: Mechvibes tells you when WebView2 is missing.** Mechvibes draws its window with Microsoft Edge WebView2. On a PC without it, the app closed right away without a word. It now says what is missing and offers to download it from Microsoft. The installer also installs WebView2 when a PC does not have it. Thanks to thecrucifix on Discord.
 - **Windows: Alt+Tab plays both keys together.** Windows keeps the Tab press of Alt+Tab for itself, so Mechvibes only heard Tab when you let go of it, and the two keys sounded apart. Tab now plays when you press it. The same goes for other shortcuts Windows or another app holds, like Win+D. Thanks to maxmesser on Discord.
 - **Windows: sounds come back after sleep or when the output device changes.** After the PC woke from sleep or hibernation, or when Windows moved the system default to another output, Mechvibes could stay quiet until it was restarted. It now reopens its output when that happens, and when the device you picked in Settings is plugged back in. Unplugging the device you picked still goes quiet, Mood included, until it comes back. Thanks to [@roberto-gigli](https://github.com/roberto-gigli) (#211, #214).
+### Added
+
+- **Mechvibes speaks English, Simplified Chinese and Spanish, and follows the language of your computer.** Pick one in Settings > General > Language, or leave it on **System** to follow your computer as before. The window and the tray menu change as soon as you pick, and the choice is remembered the next time you start. A config from an earlier version keeps opening in your system language; there is nothing to migrate.
 
 ## [3.5.11] - 2026-11-24
 
