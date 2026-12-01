@@ -265,6 +265,7 @@ pub fn SoundpackTableRow(
 ) -> Element {
     let state_trigger = use_state_trigger();
     let (_config, update_config) = use_config();
+    let strings = crate::i18n::use_strings();
     let audio_ctx: Arc<crate::libs::audio::AudioContext> = use_context();
     let load_error = use_signal(String::new);
     let is_loading = use_signal(|| false);
@@ -287,12 +288,12 @@ pub fn SoundpackTableRow(
                 folder_path.clone(),
                 audio_ctx.clone(),
                 update_config.clone(),
+                strings,
                 load_error,
                 is_loading
             );
         }
     };
-    let strings = crate::i18n::use_strings();
 
     // A starred pack is listed in the pack picker on Home.
     let on_toggle_star = {
