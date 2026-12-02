@@ -90,10 +90,7 @@ pub fn v1_backup_path(config_path: &Path) -> PathBuf {
 /// The file a V1 "multi" pack's sounds are joined into.
 const CONCATENATED_AUDIO: &str = "concatenated_audio.wav";
 
-/// The author a converted pack carries when the V1 config named none, which is
-/// the usual case: V1 packs never had an author field. Also the placeholder the
-/// `pack-convert` tool's `--author` replaces.
-pub const UNKNOWN_AUTHOR: &str = "Unknown";
+
 
 /// Converts a keyboard pack again from the V1 config kept next to it, when an
 /// older conversion wrote its config. Returns whether it did.
@@ -208,14 +205,12 @@ pub fn convert_v1_to_v2(
         converted_config.insert("description".to_string(), description.clone());
     }
 
-    // V1 configs never carried an author, and leaving the field out made the
-    // converter emit a pack the app's own validator then called incomplete. The
-    // real name is unknown, so say that rather than drop the field.
-    let author = config
-        .get("author")
-        .cloned()
-        .unwrap_or_else(|| Value::String(UNKNOWN_AUTHOR.to_string()));
-    converted_config.insert("author".to_string(), author);
+    // V1 configs never carried an author and the format does not ask for one,
+    // so the field travels only when the input has it. Writing a stand-in name
+    // here would save an English word into the user's config.json.
+    if let Some(author) = config.get("author") {
+        converted_config.insert("author".to_string(), author.clone());
+    }
 
     if let Some(version) = config.get("version") {
         converted_config.insert("version".to_string(), version.clone());
@@ -1301,12 +1296,11 @@ mod tests {
         assert_eq!(definitions["KeyB"]["timing"], serde_json::json!([[300.0, 360.0]]));
     }
 
-    /// V1 configs never carried an author, and the converter only copies what
-    /// V1 had. A converted pack still has to be a complete V2 config: the
-    /// missing author is what made every converted pack fail validation, so
-    /// say the author is unknown instead of leaving the field out.
+    /// V1 configs never carried an author, and the format does not require one,
+    /// so a converted pack leaves the field out and still validates as Valid.
+    /// The missing author is what used to make every converted pack fail.
     #[test]
-    fn a_v1_pack_without_an_author_converts_to_a_complete_v2_config() {
+    fn a_converted_pack_without_an_author_still_validates_as_valid() {
         let dir = temp_dir("v1-no-author");
         let config_path = dir.join("config.json");
         write_tone_wav(&dir.join("sound.wav"), 44100, 2, 1000);
@@ -1337,9 +1331,19 @@ mod tests {
             .expect("converted config must be valid JSON");
 
         assert_eq!(
-            converted["author"],
-            serde_json::json!("Unknown"),
-            "a converted pack must still name an author"
+            converted.get("author"),
+            None,
+            "a converted pack must not invent an author"
+        );
+
+        let validation = crate::utils::soundpack_validator::validate_soundpack_config(
+            config_path.to_str().unwrap()
+        );
+        assert_eq!(
+            validation.status,
+            crate::utils::soundpack_validator::SoundpackValidationStatus::Valid,
+            "a converted pack without an author must validate as Valid: {}",
+            validation.message
         );
     }
 

@@ -99,7 +99,7 @@ Longer description of the soundpack (UI tooltip or details).
 #### `author` (string)
 Pack creator name. Not required: a pack without one is a valid V2 pack and the app shows the author line as `by N/A`. The legacy spelling `m_author` is also accepted.
 - Example: `"Mechvibes"`, `"John Smith"`
-- A pack converted from V1 carries `"Unknown"`: V1 configs never named an author, and the converter writes that rather than leave the field out.
+- A pack converted from V1 has no `author`: V1 configs never named one and the format does not require it, so the conversion leaves the field out.
 
 #### `version` (string)
 Pack version in any format (e.g., `"1.0.0"`, `"2025-01-15"`).

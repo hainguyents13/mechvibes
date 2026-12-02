@@ -71,7 +71,7 @@ use serde_json::{json, Value};
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Component, Path, PathBuf};
-use utils::config_converter::{ convert_v1_to_v2, UNKNOWN_AUTHOR };
+use utils::config_converter::convert_v1_to_v2;
 use utils::soundpack_validator::{validate_soundpack_config, SoundpackValidationStatus};
 
 /// Upper bound on what one archive may expand to. Inputs are untrusted downloads.
@@ -149,13 +149,12 @@ fn convert(
         _ => return Err(format!("not a convertible sound pack: {}", validation.message)),
     };
 
-    // V1 configs have no author, so the converter names the author "Unknown".
-    // The caller's `--author` replaces that placeholder, never a real name.
+    // V1 configs have no author, so `--author` fills the field in when it is
+    // missing and never overwrites a name the pack already carries.
     if let Some(author) = author {
         let mut config = read_json(config_path)?;
         let current = config.get("author").and_then(Value::as_str).map(str::to_owned);
-        let is_placeholder = current.as_deref() == Some(UNKNOWN_AUTHOR);
-        if current.is_none() || is_placeholder {
+        if current.is_none() {
             config["author"] = Value::String(author.to_string());
             let text = serde_json::to_string_pretty(&config).map_err(|e| format!("cannot serialise config.json: {}", e))?;
             fs::write(config_path, text).map_err(|e| format!("cannot write config.json: {}", e))?;
