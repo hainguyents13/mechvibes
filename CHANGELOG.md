@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Windows: Mechvibes tells you when WebView2 is missing.** Mechvibes draws its window with Microsoft Edge WebView2. On a PC without it, the app closed right away without a word. It now says what is missing and offers to download it from Microsoft. The installer also installs WebView2 when a PC does not have it. Thanks to thecrucifix on Discord.
+
 ## [3.5.11] - 2026-11-24
 
 ### Fixed
