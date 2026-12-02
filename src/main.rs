@@ -214,6 +214,15 @@ fn main() {
         return;
     }
 
+    // Without WebView2 the window cannot be built and the app would vanish
+    // without a word. Checked before the launch is reported and before the
+    // audio engine and input worker start, none of which help without it.
+    #[cfg(target_os = "windows")]
+    if !libs::webview_runtime::is_installed() {
+        libs::webview_runtime::explain_missing_runtime();
+        return;
+    }
+
     // Check if we should start minimized (from auto-startup).
     //
     // This is the first read of the config, so it is what loads the file into

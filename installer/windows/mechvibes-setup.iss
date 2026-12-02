@@ -262,6 +262,55 @@ begin
         'later in Windows Settings > Apps.', mbInformation, MB_OK);
 end;
 
+// The app's window is drawn by Microsoft Edge WebView2. Windows 11 and most
+// Windows 10 PCs have it; some (LTSC, N editions, PCs with Edge removed) do
+// not, and there the app could not open. Microsoft's documented check: a
+// version in "pv" under the runtime's EdgeUpdate client key, per machine
+// (32-bit registry view) or per user.
+const
+  WebView2ClientKey = 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  WebView2BootstrapperUrl = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+
+function WebView2VersionIn(RootKey: Integer): Boolean;
+var
+  Version: String;
+begin
+  Result := RegQueryStringValue(RootKey, WebView2ClientKey, 'pv', Version) and
+    (Version <> '') and (Version <> '0.0.0.0');
+end;
+
+function WebView2Installed(): Boolean;
+begin
+  Result := WebView2VersionIn(HKLM32) or WebView2VersionIn(HKCU);
+  if not Result and IsWin64 then
+    Result := WebView2VersionIn(HKLM64);
+end;
+
+// Downloads Microsoft's Evergreen bootstrapper and lets it install the
+// runtime, silently, so the auto-update path works too. Run without admin
+// rights it installs for the current user. Never fails the install: if this
+// does not work, the app explains what is missing when it starts.
+procedure InstallWebView2IfMissing();
+var
+  Bootstrapper: String;
+  ResultCode: Integer;
+begin
+  if WebView2Installed() then
+    Exit;
+  Log('WebView2 Runtime not found, installing it');
+  WizardForm.StatusLabel.Caption := 'Installing Microsoft Edge WebView2 Runtime...';
+  try
+    DownloadTemporaryFile(WebView2BootstrapperUrl, 'MicrosoftEdgeWebview2Setup.exe', '', nil);
+    Bootstrapper := ExpandConstant('{tmp}\MicrosoftEdgeWebview2Setup.exe');
+    if Exec(Bootstrapper, '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+      Log('WebView2 bootstrapper exited with code ' + IntToStr(ResultCode))
+    else
+      Log('WebView2 bootstrapper could not run: ' + SysErrorMessage(ResultCode));
+  except
+    Log('WebView2 Runtime could not be downloaded: ' + GetExceptionMessage);
+  end;
+end;
+
 procedure RefreshIconCache();
 var
   ResultCode: Integer;
@@ -276,6 +325,8 @@ begin
     // Create custom soundpacks directory in AppData
     CreateDir(ExpandConstant('{userappdata}\Mechvibes\soundpacks\keyboard'));
     CreateDir(ExpandConstant('{userappdata}\Mechvibes\soundpacks\mouse'));
+
+    InstallWebView2IfMissing();
 
     // Force Windows to refresh icon cache
     RefreshIconCache();
