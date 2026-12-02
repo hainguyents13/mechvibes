@@ -186,6 +186,7 @@ The automatic device-presence polling (1-second timer checking `has_output_devic
    - Decodes `RAWINPUT` structures and extracts key codes and device handles.
    - Memoizes device-ID lookups (one `InputDeviceManager::device_id_for_handle()` per device, not per keystroke).
    - Suppresses key-repeat events (held key produces one down + one up, not multiple downs).
+   - Runs a `WH_KEYBOARD_LL` hook on the same thread for one job: key-downs Windows keeps for its own shortcuts (Alt+Tab, Win+D) or for another app's `RegisterHotKey` never reach Raw Input, only their key-up does. A press the hook saw with no Raw Input copy within 20 ms plays then, tagged with the last keyboard's device id (`PendingPresses`).
    - **Filters injected keystrokes** (Phase 7): Drops keyboard events with NULL `hDevice` (software-injected via `SendInput`, e.g., Vietnamese IME Telex corrections like `dd→đ`). Preserves physical keys and mouse events. Filtering is transparent per-device and does not affect hotkey detection.
    - Does **NOT** filter by device or detect hotkey — config lives in the UI process.
 
