@@ -39,6 +39,7 @@ zone! {
         by_unknown: "by N/A", "作者：未知", "por N/A",
         new_badge: "New", "新", "Nuevo",
         in_use_badge: "In use", "使用中", "En uso",
+        use_this_title: "Use this sound pack", "使用此音效包", "Usar este paquete de sonido",
         starred_hint: "Star more packs on the Sound packs page to list them here.", "在音效包页面收藏更多音效包，即可在此列出。", "Marca más paquetes en la página Paquetes de sonido para verlos aquí.",
         load_failed: "Failed to load {} soundpack: {}", "加载{}音效包失败：{}", "No se pudo cargar el paquete de sonido de {}: {}",
 
@@ -156,6 +157,7 @@ mod tests {
             ("by_author", EN.by_author, "by {}"),
             ("new_badge", EN.new_badge, "New"),
             ("in_use_badge", EN.in_use_badge, "In use"),
+            ("use_this_title", EN.use_this_title, "Use this sound pack"),
             ("refresh_title", EN.refresh_title, "Refresh sound pack list"),
             ("import_title", EN.import_title, "Import sound pack"),
             ("import_notes", EN.import_notes, "Notes:"),

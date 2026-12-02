@@ -59,6 +59,8 @@ zone! {
         floating_dock_description: "Show the bottom bar as a floating pill instead of a full-width bar.", "将底栏显示为浮动的胶囊，而不是全宽条。", "Muestra la barra inferior como una píldora flotante en lugar de una barra de ancho completo.",
 
         // ----- Devices: the hint under the selector -----
+        on_screen_keys_title: "Play on-screen keyboards", "播放屏幕键盘", "Reproducir teclados en pantalla",
+        on_screen_keys_description: "Also play keys typed on an on-screen keyboard or sent by apps like AutoHotkey. Leave it off if you type with Telex or another input method that corrects words as you type.", "同时为屏幕键盘或 AutoHotkey 等应用发送的按键播放声音。如果你使用 Telex 等会在输入时纠正词语的输入法，请保持关闭。", "Reproduce también las teclas escritas en un teclado en pantalla o enviadas por apps como AutoHotkey. Déjalo apagado si escribes con Telex u otro método de entrada que corrige palabras mientras escribes.",
         devices_hint: "Device changes apply immediately — no restart needed. If audio ever stops working (e.g. after unplugging a device), restarting the app can help.", "设备更改会立即生效，无需重启。如果音频停止工作（例如拔掉设备后），重启应用可能有帮助。", "Los cambios de dispositivo se aplican al instante — no hace falta reiniciar. Si el audio deja de funcionar (p. ej. tras desconectar un dispositivo), reiniciar la app puede ayudar.",
 
         // ----- Updates -----
@@ -110,6 +112,11 @@ mod tests {
             ("page_subtitle", EN.page_subtitle, "Config your {} experience."),
             ("section_general", EN.section_general, "General"),
             ("section_devices", EN.section_devices, "Devices"),
+            (
+                "on_screen_keys_title",
+                EN.on_screen_keys_title,
+                "Play on-screen keyboards"
+            ),
             ("section_updates", EN.section_updates, "Updates"),
             ("section_privacy", EN.section_privacy, "Privacy"),
             ("section_app_info", EN.section_app_info, "App info"),

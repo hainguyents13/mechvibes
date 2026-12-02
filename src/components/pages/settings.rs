@@ -34,8 +34,8 @@ fn tray_noun(strings: &'static crate::i18n::Strings) -> &'static str {
 //
 // SVG artwork embedded as assets, like the fonts in `components/header.rs`, and
 // never emoji: Windows does not render a regional-indicator pair as a flag, so
-// an emoji flag degrades to the two letters and S4 stops holding on the platform
-// where most people run the app.
+// an emoji flag degrades to the two letters, and the row stops showing the flag
+// the design asks for on the platform where most people run the app.
 const US_FLAG: Asset = asset!("/assets/flags/us.svg");
 const CN_FLAG: Asset = asset!("/assets/flags/cn.svg");
 const ES_FLAG: Asset = asset!("/assets/flags/es.svg");
@@ -309,9 +309,8 @@ pub fn SettingsPage() -> Element {
                   div { class: "bg-base-100 px-4 py-3 rounded-box space-y-2",
                     // "System" is not a fourth language: it stores `None`, which
                     // means "follow the OS" (see `i18n::resolve`). It gets no
-                    // flag (S6), only an invisible separator of the flag's
-                    // width, so its label starts on the same x as the other
-                    // three.
+                    // flag, only an invisible separator of the flag's width, so
+                    // its label starts on the same x as the other three.
                     label { class: "flex items-center gap-3 rounded-lg hover:bg-base-200 cursor-pointer",
                       input {
                         r#type: "radio",
@@ -381,11 +380,8 @@ pub fn SettingsPage() -> Element {
                 // Keys sent by software: on-screen keyboards, macro tools
                 if cfg!(target_os = "windows") {
                   Toggler {
-                    title: "Play on-screen keyboards".to_string(),
-                    description: Some(
-                        "Also play keys typed on an on-screen keyboard or sent by apps like AutoHotkey. Leave it off if you type with Telex or another input method that corrects words as you type."
-                            .to_string(),
-                    ),
+                    title: strings.settings.on_screen_keys_title.to_string(),
+                    description: Some(strings.settings.on_screen_keys_description.to_string()),
                     checked: play_on_screen_keyboard(),
                     on_change: {
                         let update_config = update_config.clone();

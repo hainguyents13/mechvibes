@@ -371,7 +371,7 @@ pub fn SoundpackTableRow(
       tr { class: if in_use { "bg-base-100" } else { "hover:bg-base-100" },
         td {
           class: if in_use { "flex items-center gap-4" } else { "flex items-center gap-4 cursor-pointer" },
-          title: if in_use { "In use" } else { "Use this sound pack" },
+          title: if in_use { strings.soundpacks.in_use_badge } else { strings.soundpacks.use_this_title },
           onclick: on_use,
           // Icon
           div { class: "flex items-center justify-center",
