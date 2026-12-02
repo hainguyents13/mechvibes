@@ -22,6 +22,9 @@ pub mod window_manager;
 #[cfg(target_os = "linux")]
 pub mod evdev_input_listener;
 
+#[cfg(target_os = "windows")]
+pub mod audio_device_notifications;
+
 #[cfg(target_os = "macos")]
 pub mod native_window;
 

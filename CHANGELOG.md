@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Windows: Mechvibes tells you when WebView2 is missing.** Mechvibes draws its window with Microsoft Edge WebView2. On a PC without it, the app closed right away without a word. It now says what is missing and offers to download it from Microsoft. The installer also installs WebView2 when a PC does not have it. Thanks to thecrucifix on Discord.
 - **Windows: Alt+Tab plays both keys together.** Windows keeps the Tab press of Alt+Tab for itself, so Mechvibes only heard Tab when you let go of it, and the two keys sounded apart. Tab now plays when you press it. The same goes for other shortcuts Windows or another app holds, like Win+D. Thanks to maxmesser on Discord.
+- **Windows: keyboard, mouse and Mood sounds recover after audio-device changes or waking from sleep.** Mechvibes now reopens its configured output when Windows reports an endpoint, device-node or resume change.
 
 ## [3.5.11] - 2026-11-24
 
@@ -457,7 +458,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.5.1] and earlier
 
 See git history for changes prior to this changelog's introduction.
-
 
 
 

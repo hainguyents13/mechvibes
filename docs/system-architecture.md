@@ -132,10 +132,12 @@ The architecture prioritizes:
 The automatic device-presence polling (1-second timer checking `has_output_device_named()`, auto-fallback on 2 strikes) was removed entirely. Reason: cpal's device enumeration costs hundreds of milliseconds per call, and running it on the engine loop (which also plays sound and emits UI events) stalled keystrokes by up to several seconds.
 
 **New behavior on device unplug:**
-- Unplugging the selected output device → app goes silent.
-- Config keeps the selection; user manually reselects in Settings or restarts.
+- On Windows, Core Audio endpoint changes, device-node changes, and resume notifications ask the audio engine to reopen its configured output after a short coalescing window. Mood's separate output stream is reopened at the same time.
+- If reopening fails, the error is logged and a later Windows notification or manual device switch can try again.
+- On other platforms, unplugging the selected output device can still leave the app silent.
+- Config keeps the selection; users on other platforms can manually reselect in Settings or restart.
 - Manual switching via `AudioCommand::SwitchDevice` is unaffected.
-- At startup, the saved device selection is attempted; if unavailable, falls back to system default (no startup-only fallback applies at runtime).
+- At startup, the saved device selection is attempted; if unavailable, falls back to system default. Runtime recovery reopens the configured output rather than falling back to another device.
 
 **Guard test:** `the_engine_loop_never_polls_the_audio_device` in `engine.rs:661-679` enforces zero timed arms in the engine's `select!` loop. Future periodic work must never run on the engine thread.
 
@@ -353,7 +355,7 @@ pub enum UiEvent {
     PackLoaded { is_keyboard: bool, result: Result<String, String> },
 }
 ```
-Note: `DeviceLost` was removed in Phase 7 (watchdog removal). On device unplug, the app goes silent with no event.
+Note: `DeviceLost` was removed in Phase 7. Windows endpoint and resume notifications now request stream recovery, but do not produce a UI `DeviceLost` event.
 
 ## Critical Design Decisions & Rationale
 
@@ -363,7 +365,7 @@ Note: `DeviceLost` was removed in Phase 7 (watchdog removal). On device unplug, 
 | **Windows worker process** | In-process Raw Input (Phase 4) | tao/wry's Raw Input registration conflicts with ours at the process level — empirically verified. Only solution is separate process. |
 | **Voice pool (Vec) not HashMap** | Keep per-key HashMap with hard eviction | HashMap `insert()` drops the old sink immediately → click/chop. Voice pool with soft fade-out over 10ms preserves tail. |
 | **Offline resampling (rubato)** | Real-time resampling (rodio default) | Offline sinc (higher quality) vs. real-time linear (faster, lower quality). Audio is the main product; offline is negligible cost at load time. |
-| **No device watchdog** | Previous design: 1s poll timer with auto-fallback | Polling cost hundreds of milliseconds per check, stalling keystrokes. User decision: go silent on unplug instead of polling. Manual switch (Settings) remains the only way to change devices. |
+| **No device polling watchdog** | Previous design: 1s poll timer with auto-fallback | Polling cost hundreds of milliseconds per check, stalling keystrokes. Windows now uses endpoint, device-node, and resume notifications to reopen the configured stream without polling. Other platforms still require a manual switch after device loss. |
 | **No device config in worker** | Worker reads config directly | Config lives in UI (persistence, multi-process coordination). Pipe remains one-directional. Host applies filtering post-capture. |
 | **Ambiance on separate thread** | Ambiance sharing keyboard engine stream | Ambiance is long-lived (can play for minutes). Sharing a stream would mix device-switch logic. Separate `OutputStream` is cleaner; only downside is 2 audio threads. |
 

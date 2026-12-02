@@ -52,6 +52,7 @@ pub enum AudioCommand {
         update_cache_on_error: bool,
     },
     SwitchDevice(Option<String>), // None = system default
+    ReopenConfiguredDevice,
 }
 
 /// Events the engine thread pushes back out for the UI to react to.
@@ -111,6 +112,8 @@ pub fn spawn_engine(
     // Both launch paths (window and headless) come through here, so the
     // microphone watcher starts with every engine.
     crate::libs::mic_activity::spawn_watcher(handle.clone());
+    #[cfg(target_os = "windows")]
+    crate::libs::audio_device_notifications::spawn(handle.clone());
 
     let _ = ENGINE_HANDLE.set(handle.clone());
     let _ = UI_EVENT_RX.set(event_rx);
@@ -661,6 +664,24 @@ fn handle_command(state: &mut EngineState, event_tx: &Sender<UiEvent>, command: 
             );
             let _ = event_tx.send(UiEvent::DeviceSwitched(result));
         }
+        AudioCommand::ReopenConfiguredDevice => {
+            let device_id = state.current_device_id.clone();
+            match state.switch_device(device_id.clone()) {
+                Ok(label) => {
+                    crate::always_print!(
+                        "🔊 [AudioEngine] Reopened output after Windows audio-device change: {}",
+                        label
+                    );
+                }
+                Err(e) => {
+                    crate::always_eprint!(
+                        "❌ [AudioEngine] Could not reopen output after Windows audio-device change: {}",
+                        e
+                    );
+                }
+            }
+            crate::state::ambiance::switch_ambiance_player_device(device_id);
+        }
     }
 }
 
@@ -700,16 +721,10 @@ fn run_engine(
     // This loop is purely event-driven: every arm below is a channel receive,
     // and there is no timed arm. Nothing here polls the audio device.
     //
-    // A previous design checked once a second that the selected output device
-    // was still present, so it could fall back to the system default on an
-    // unplug. Enumerating devices costs hundreds of milliseconds per call
-    // (cpal activates each device as the list is walked), and running that on
-    // this thread - which both plays the sound and emits the UI event -
-    // stalled keystrokes by up to several seconds. That automatic fallback is
-    // gone by product decision: unplugging the selected device now simply goes
-    // quiet, the config keeps the selection, and the user reselects a device in
-    // Settings (or restarts). Manual switching via `AudioCommand::SwitchDevice`
-    // is unaffected. Do not reintroduce periodic enumeration here.
+    // Device recovery is notification-driven on Windows. The notification
+    // worker coalesces OS endpoint/resume events before sending
+    // `ReopenConfiguredDevice`; this loop never polls or enumerates devices
+    // periodically, since enumeration here stalls keystrokes.
     loop {
         crossbeam_channel::select! {
             recv(cmd_rx) -> msg => {
@@ -828,9 +843,8 @@ mod tests {
 
     #[test]
     fn no_device_presence_polling_remains_anywhere_in_the_engine() {
-        // The watchdog and its off-thread prober were both removed: on unplug
-        // the app goes quiet and the user reselects a device. Nothing should
-        // be enumerating devices on a timer to detect that automatically.
+        // Device changes are detected by OS notifications on Windows. The
+        // engine must not enumerate devices on a timer to detect them.
         for removed in [
             "has_output_device_named",
             "DeviceWatchdog",
@@ -847,12 +861,11 @@ mod tests {
 
     #[test]
     fn manual_device_switching_is_still_supported() {
-        // Removing the automatic fallback must not take user-initiated
-        // switching with it - that is the path Settings drives, and it is now
-        // the only way playback moves between devices.
+        // Automatic recovery does not replace the explicit Settings path.
         assert!(runtime_source().contains("AudioCommand::SwitchDevice"));
         assert!(runtime_source().contains("fn switch_device"));
         assert!(runtime_source().contains("UiEvent::DeviceSwitched"));
+        assert!(runtime_source().contains("AudioCommand::ReopenConfiguredDevice"));
     }
 
     #[test]
