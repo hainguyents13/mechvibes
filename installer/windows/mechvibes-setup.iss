@@ -320,13 +320,17 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  // Before the files go in, not after: a silent install (auto-update, winget)
+  // starts the app from [Run] before ssPostInstall, which would find no
+  // runtime yet. The runtime needs none of this app's files.
+  if CurStep = ssInstall then
+    InstallWebView2IfMissing();
+
   if CurStep = ssPostInstall then
   begin
     // Create custom soundpacks directory in AppData
     CreateDir(ExpandConstant('{userappdata}\Mechvibes\soundpacks\keyboard'));
     CreateDir(ExpandConstant('{userappdata}\Mechvibes\soundpacks\mouse'));
-
-    InstallWebView2IfMissing();
 
     // Force Windows to refresh icon cache
     RefreshIconCache();

@@ -7,7 +7,7 @@
 //! what is missing and offer the download instead.
 #![cfg(target_os = "windows")]
 
-use winapi::um::winuser::{ MessageBoxW, IDYES, MB_ICONERROR, MB_SETFOREGROUND, MB_YESNO };
+use winapi::um::winuser::{ MessageBoxW, IDYES, MB_ICONERROR, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO };
 
 /// Microsoft's link to the Evergreen WebView2 bootstrapper: a small installer
 /// that downloads and installs the current runtime.
@@ -39,12 +39,14 @@ pub fn explain_missing_runtime() {
         )
     );
 
+    // Topmost: started at sign-in, Windows may refuse to bring a new window
+    // forward, and the dialog would sit behind everything else.
     let answer = unsafe {
         MessageBoxW(
             std::ptr::null_mut(),
             text.as_ptr(),
             title.as_ptr(),
-            MB_YESNO | MB_ICONERROR | MB_SETFOREGROUND
+            MB_YESNO | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST
         )
     };
 
