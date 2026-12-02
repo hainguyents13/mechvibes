@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Windows: keyboard, mouse and Mood sounds recover after audio-device changes or waking from sleep.** Mechvibes now reopens its configured output when Windows reports an endpoint, device-node or resume change.
+
 ## [3.5.11] - 2026-11-24
 
 ### Fixed
@@ -450,7 +456,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.5.1] and earlier
 
 See git history for changes prior to this changelog's introduction.
-
 
 
 
