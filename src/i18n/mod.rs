@@ -141,10 +141,16 @@ pub fn system_language() -> Language {
 /// signal read *inside* its closure changes; a value captured from here would
 /// keep the first language until the component unmounted.
 pub fn use_language() -> Language {
-    // Cheap on purpose: `use_config` is one context read plus the updater
-    // closure factory, with no effect and no I/O of its own.
+    // The shell derives the language once per config change and provides it as
+    // a memo (see `libs/ui.rs`), so a translated component re-renders only when
+    // the language itself changes, not on every write to the config. Reading
+    // the memo cannot clone the config, which `config()` did on every render.
     let (config, _) = crate::utils::config::use_config();
-    resolve(config().language)
+    match dioxus::prelude::try_consume_context::<dioxus::prelude::Memo<Language>>() {
+        Some(language) => language(),
+        // Outside the shell: a test or a preview renders the component alone.
+        None => resolve(config.read().language),
+    }
 }
 
 /// The catalog for the language the UI is being drawn in.
