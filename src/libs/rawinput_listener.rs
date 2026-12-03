@@ -22,6 +22,16 @@
 //!   2. Running the listener on a spawned thread is fine - the message loop
 //!      does not have to be on the process's main thread.
 //!
+//! ## The keyboard hook beside Raw Input
+//!
+//! Windows handles its own shortcuts (Alt+Tab, Win+D, ...) and keys other apps
+//! claim with `RegisterHotKey` before Raw Input sees them: the key-down never
+//! arrives as `WM_INPUT`, only the key-up does. A low-level keyboard hook
+//! (`WH_KEYBOARD_LL`, on a thread of its own) runs before that step and does
+//! see the down, so a key event the hook saw without a Raw Input copy shortly
+//! after is played as swallowed (`HookKeys`). Raw Input stays the source for
+//! everything else, since only it knows which keyboard a key came from.
+//!
 //! Windows-only. macOS/Linux keep using `input_listener.rs` +
 //! `focused_input_listener.rs` (rdev/device_query/evdev), unaffected by
 //! this file.
@@ -29,6 +39,8 @@
 
 use std::collections::{ HashMap, HashSet };
 use std::ptr::null_mut;
+use std::sync::atomic::{ AtomicUsize, Ordering };
+use std::time::{ Duration, Instant };
 
 use winapi::shared::minwindef::{ LPARAM, LRESULT, UINT, WPARAM };
 use winapi::shared::windef::HWND;
@@ -70,6 +82,14 @@ struct ListenerState {
     /// A stale entry for an unplugged device is harmless - the handle is
     /// never reused for a different device while this process lives.
     device_ids: HashMap<usize, Option<String>>,
+    /// Key events the keyboard hook saw that Raw Input has not reported yet.
+    hook_keys: HookKeys,
+    /// The keyboard the last real key came from. A swallowed press has no
+    /// Raw Input packet, so it takes this one's id for the per-device filter.
+    last_keyboard: Option<String>,
+    /// The listener window, which owns the swallowed-key timer.
+    hwnd: HWND,
+    timer_running: bool,
 }
 
 impl ListenerState {
@@ -102,6 +122,10 @@ pub fn run_rawinput_loop(sink: Box<dyn FnMut(RawInputEvent)>) -> Result<(), Stri
             pressed_keys: HashSet::new(),
             pressed_buttons: HashSet::new(),
             device_ids: HashMap::new(),
+            hook_keys: HookKeys::default(),
+            last_keyboard: None,
+            hwnd: null_mut(),
+            timer_running: false,
         });
     });
 
@@ -162,6 +186,14 @@ fn run_message_loop() -> Result<(), String> {
         }
 
         register_raw_input_devices(hwnd)?;
+
+        STATE.with(|s| {
+            if let Some(state) = s.borrow_mut().as_mut() {
+                state.hwnd = hwnd;
+            }
+        });
+
+        spawn_hook_thread(hwnd);
 
         eprintln!("[worker] Raw Input registered, listening (focus-independent)");
 
@@ -233,6 +265,14 @@ unsafe extern "system" fn wnd_proc(
             // can clean up the raw input buffer behind this message; a
             // handler that returns 0 on its own leaks it.
             unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
+        }
+        WM_HOOK_KEY => {
+            handle_hook_key(wparam, lparam);
+            0
+        }
+        WM_TIMER if wparam == SWALLOWED_KEY_TIMER => {
+            play_swallowed_keys();
+            0
         }
         WM_DESTROY => {
             unsafe {
@@ -319,11 +359,21 @@ fn handle_keyboard(raw: &RAWINPUT) {
             return;
         };
 
+        // Raw Input has this key now, so the hook's copies are not swallowed.
+        // A quick tap of a swallowed key can bring its up before the grace
+        // period ends; that up still plays through OrphanUp below.
+        if !state.hook_keys.raw_event(&code, is_up, Instant::now(), &mut state.pressed_keys) {
+            return;
+        }
+
+        let device_id = state.device_id(raw.header.hDevice);
+        if device_id.is_some() {
+            state.last_keyboard = device_id.clone();
+        }
+
         let Some(transition) = classify_key_transition(&mut state.pressed_keys, &code, is_up) else {
             return;
         };
-
-        let device_id = state.device_id(raw.header.hDevice);
 
         // Emitted before the up below so downstream sees a well-formed
         // down-then-up pair. Both carry the real `device_id`, so the
@@ -347,6 +397,338 @@ fn handle_keyboard(raw: &RAWINPUT) {
             is_down: !is_up,
         });
     });
+}
+
+/// How long a key event the keyboard hook saw may wait for its Raw Input copy
+/// before it counts as swallowed. Raw Input follows the hook by 1-10 ms
+/// (measured, including while the Alt+Tab switcher opens), so this stays
+/// well clear of a normal key while keeping a swallowed one prompt. Windows
+/// runs the timer in steps of about 15.6 ms, so a swallowed press plays
+/// 20-32 ms after it happened.
+const SWALLOWED_KEY_GRACE: Duration = Duration::from_millis(20);
+
+/// A key still in `pressed_keys` whose last down, from either source, is
+/// older than this has been released without anyone seeing it (Win+L moves
+/// the release to the secure desktop, a remapper can eat both halves).
+/// A held key repeats at least every 400 ms after a first delay of at most
+/// 1 s, so no key that is really held goes this long without a down.
+const STALE_PRESS_AFTER: Duration = Duration::from_millis(1200);
+
+/// A Raw Input up that turns up this long after the hook's copy was already
+/// played is the same release arriving late, not a new key.
+const LATE_RELEASE_WINDOW: Duration = Duration::from_millis(1000);
+
+/// `SetTimer` id of the timer that plays swallowed keys. It runs only while
+/// a key is pending, at the shortest interval Windows allows.
+const SWALLOWED_KEY_TIMER: usize = 1;
+const SWALLOWED_KEY_TICK_MS: u32 = USER_TIMER_MINIMUM;
+
+/// Posted from the hook thread to the listener window for every key event
+/// the hook sees. WPARAM is the virtual key, LPARAM the scan code in its low
+/// 16 bits plus the `HOOK_*` flags.
+const WM_HOOK_KEY: UINT = WM_APP + 1;
+const HOOK_EXTENDED: isize = 1 << 16;
+const HOOK_INJECTED: isize = 1 << 17;
+const HOOK_UP: isize = 1 << 18;
+
+/// Set by Windows on the Left Ctrl it adds in front of AltGr. Raw Input never
+/// reports that Ctrl, so it would otherwise always look swallowed.
+const ALTGR_FAKE_CTRL_SCANCODE_BIT: u32 = 0x200;
+
+/// The listener window the hook thread posts to.
+static HOOK_TARGET: AtomicUsize = AtomicUsize::new(0);
+
+/// Runs the low-level keyboard hook on a thread of its own.
+///
+/// Windows calls a low-level hook on the thread that installed it, and holds
+/// every keystroke on the machine until it returns. The listener thread
+/// writes each event to the host's pipe and can block there, so the hook
+/// lives on a thread that only ever posts a message and returns. A blocked
+/// listener then only delays sounds, never the keyboard, and Windows has no
+/// reason to drop the hook for being slow.
+fn spawn_hook_thread(target: HWND) {
+    HOOK_TARGET.store(target as usize, Ordering::Release);
+    std::thread::spawn(|| unsafe {
+        let hook = SetWindowsHookExW(
+            WH_KEYBOARD_LL,
+            Some(keyboard_hook),
+            GetModuleHandleW(null_mut()),
+            0
+        );
+        if hook.is_null() {
+            let err = winapi::um::errhandlingapi::GetLastError();
+            // Keys still play; only swallowed presses fall back to sounding
+            // on release (KeyTransition::OrphanUp).
+            eprintln!(
+                "[worker] Keyboard hook unavailable (GetLastError={}), keys held by Windows shortcuts play on release",
+                err
+            );
+            return;
+        }
+
+        // The hook is called from inside this loop, so it has to keep
+        // pumping even though nothing is ever posted to this thread.
+        let mut msg: MSG = std::mem::zeroed();
+        while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        UnhookWindowsHookEx(hook);
+    });
+}
+
+unsafe extern "system" fn keyboard_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code == HC_ACTION {
+        // SAFETY: for HC_ACTION, lparam points at a KBDLLHOOKSTRUCT that
+        // stays valid for the duration of this call.
+        let info = unsafe { &*(lparam as *const KBDLLHOOKSTRUCT) };
+        if info.scanCode & ALTGR_FAKE_CTRL_SCANCODE_BIT == 0 {
+            let is_up = wparam == (WM_KEYUP as WPARAM) || wparam == (WM_SYSKEYUP as WPARAM);
+            let mut packed = (info.scanCode & 0xffff) as isize;
+            if info.flags & LLKHF_EXTENDED != 0 {
+                packed |= HOOK_EXTENDED;
+            }
+            if info.flags & LLKHF_INJECTED != 0 {
+                packed |= HOOK_INJECTED;
+            }
+            if is_up {
+                packed |= HOOK_UP;
+            }
+            let target = HOOK_TARGET.load(Ordering::Acquire) as HWND;
+            unsafe {
+                PostMessageW(target, WM_HOOK_KEY, info.vkCode as WPARAM, packed);
+            }
+        }
+    }
+    unsafe { CallNextHookEx(null_mut(), code, wparam, lparam) }
+}
+
+/// Handles one key event from the hook thread on the listener thread, and
+/// makes sure the timer that will play it, should Raw Input never report it,
+/// is running.
+fn handle_hook_key(vkey: WPARAM, packed: LPARAM) {
+    let scancode = (packed & 0xffff) as u16;
+    let Some(code) = map_vkey_to_code(vkey as u16, scancode, packed & HOOK_EXTENDED != 0) else {
+        return;
+    };
+    let injected = packed & HOOK_INJECTED != 0;
+    let now = Instant::now();
+
+    STATE.with(|s| {
+        let mut state_ref = s.borrow_mut();
+        let Some(state) = state_ref.as_mut() else {
+            return;
+        };
+        let waiting = if packed & HOOK_UP != 0 {
+            state.hook_keys.hook_up(&code, injected, now, &state.pressed_keys)
+        } else {
+            state.hook_keys.hook_down(&code, injected, now, &mut state.pressed_keys)
+        };
+        if waiting && !state.timer_running {
+            unsafe {
+                SetTimer(state.hwnd, SWALLOWED_KEY_TIMER, SWALLOWED_KEY_TICK_MS, None);
+            }
+            state.timer_running = true;
+        }
+    });
+}
+
+/// Plays every key event whose grace period ran out without a Raw Input
+/// copy, and stops the timer once nothing is waiting.
+fn play_swallowed_keys() {
+    STATE.with(|s| {
+        let mut state_ref = s.borrow_mut();
+        let Some(state) = state_ref.as_mut() else {
+            return;
+        };
+        let now = Instant::now();
+
+        for event in state.hook_keys.take_expired(now) {
+            if !apply_swallowed(&mut state.pressed_keys, &mut state.hook_keys, &event, now) {
+                continue;
+            }
+            // An injected key keeps no device, exactly like its Raw Input
+            // packet would, so the on-screen keyboard setting still applies.
+            let device_id = if event.injected { None } else { state.last_keyboard.clone() };
+            (state.sink)(RawInputEvent {
+                kind: EventKind::Keyboard,
+                device_id,
+                code: &event.code,
+                is_down: event.is_down,
+            });
+        }
+
+        if state.hook_keys.is_empty() {
+            unsafe {
+                KillTimer(state.hwnd, SWALLOWED_KEY_TIMER);
+            }
+            state.timer_running = false;
+        }
+    });
+}
+
+/// Applies a swallowed key event to `pressed_keys` and says whether to emit
+/// it. A down goes in like any other, so a Raw Input down that arrives late
+/// anyway is dropped as a repeat. An up only counts for a key that is down.
+fn apply_swallowed(
+    pressed_keys: &mut HashSet<String>,
+    hook_keys: &mut HookKeys,
+    event: &HookKeyEvent,
+    now: Instant
+) -> bool {
+    if event.is_down {
+        classify_key_transition(pressed_keys, &event.code, false).is_some()
+    } else if pressed_keys.remove(&event.code) {
+        hook_keys.played_release(&event.code, now);
+        true
+    } else {
+        false
+    }
+}
+
+/// Key events the keyboard hook reported that Raw Input has not, yet.
+///
+/// The hook runs before Windows decides a key belongs to a shortcut, Raw
+/// Input after, so every key reaches the hook and only the ones Windows keeps
+/// for itself go missing from Raw Input. Order does not matter for
+/// correctness: a Raw Input event for the key clears its entries, and a press
+/// already in `pressed_keys` is never recorded, so a key plays once whichever
+/// side reports it first.
+///
+/// Releases are followed too. A press Raw Input never saw can also have a
+/// release Raw Input never sees (another program's hook eating both halves,
+/// a window running as administrator), and a key left in `pressed_keys`
+/// would make its next real press look like a repeat and stay silent.
+#[derive(Default)]
+struct HookKeys {
+    waiting: Vec<HookKeyEvent>,
+    /// When each key last went down, from either source, auto-repeat
+    /// included. Tells a held key from one whose release nobody saw.
+    last_down: HashMap<String, Instant>,
+    /// Releases played from the hook, so their Raw Input copy, should it
+    /// still turn up, is not played as a second key.
+    played_releases: Vec<(String, Instant)>,
+}
+
+#[derive(Clone, PartialEq, Debug)]
+struct HookKeyEvent {
+    code: String,
+    is_down: bool,
+    injected: bool,
+    deadline: Instant,
+}
+
+impl HookKeys {
+    /// Records a hook key-down. Returns whether it is now waiting. A key that
+    /// is already down (auto-repeat, or Raw Input got there first) is not,
+    /// unless it has been down far longer than a held key could go without
+    /// repeating: then its release was lost, and it is dropped from
+    /// `pressed_keys` so this press counts.
+    fn hook_down(
+        &mut self,
+        code: &str,
+        injected: bool,
+        now: Instant,
+        pressed_keys: &mut HashSet<String>
+    ) -> bool {
+        let previous = self.last_down.insert(code.to_string(), now);
+        if pressed_keys.contains(code) {
+            let stale = previous.is_none_or(|at| now.duration_since(at) >= STALE_PRESS_AFTER);
+            if !stale {
+                return false;
+            }
+            pressed_keys.remove(code);
+        }
+        if self.waiting.iter().any(|e| e.code == code && e.is_down) {
+            return false;
+        }
+        self.push(code, true, injected, now);
+        true
+    }
+
+    /// Records a hook key-up for a key that is down or about to be. Returns
+    /// whether it is now waiting.
+    fn hook_up(
+        &mut self,
+        code: &str,
+        injected: bool,
+        now: Instant,
+        pressed_keys: &HashSet<String>
+    ) -> bool {
+        let pending_down = self.waiting.iter().any(|e| e.code == code && e.is_down);
+        if !pressed_keys.contains(code) && !pending_down {
+            return false;
+        }
+        self.push(code, false, injected, now);
+        true
+    }
+
+    fn push(&mut self, code: &str, is_down: bool, injected: bool, now: Instant) {
+        self.waiting.push(HookKeyEvent {
+            code: code.to_string(),
+            is_down,
+            injected,
+            deadline: now + SWALLOWED_KEY_GRACE,
+        });
+    }
+
+    /// Raw Input reported this key, so the hook's copies were not swallowed.
+    /// Returns false when the event is the late copy of a release already
+    /// played from the hook, which must not play again. A down for a key
+    /// whose release was lost (see `hook_down`) drops it from `pressed_keys`
+    /// so the press counts, which also covers the case where the hook could
+    /// not be installed.
+    fn raw_event(
+        &mut self,
+        code: &str,
+        is_up: bool,
+        now: Instant,
+        pressed_keys: &mut HashSet<String>
+    ) -> bool {
+        self.waiting.retain(|e| e.code != code);
+        self.played_releases.retain(|(_, at)| now.duration_since(*at) < LATE_RELEASE_WINDOW);
+        if !is_up {
+            let previous = self.last_down.insert(code.to_string(), now);
+            if previous.is_some_and(|at| now.duration_since(at) >= STALE_PRESS_AFTER) {
+                pressed_keys.remove(code);
+            }
+            return true;
+        }
+        if pressed_keys.contains(code) {
+            return true;
+        }
+        match self.played_releases.iter().position(|(c, _)| c == code) {
+            Some(i) => {
+                self.played_releases.remove(i);
+                false
+            }
+            None => true,
+        }
+    }
+
+    /// Notes a release played from the hook (see `raw_event`).
+    fn played_release(&mut self, code: &str, now: Instant) {
+        self.played_releases.push((code.to_string(), now));
+    }
+
+    /// Removes and returns, oldest first, the events still unreported at
+    /// `now`.
+    fn take_expired(&mut self, now: Instant) -> Vec<HookKeyEvent> {
+        let mut expired = Vec::new();
+        self.waiting.retain(|e| {
+            if now >= e.deadline {
+                expired.push(e.clone());
+                false
+            } else {
+                true
+            }
+        });
+        expired
+    }
+
+    fn is_empty(&self) -> bool {
+        self.waiting.is_empty()
+    }
 }
 
 /// What one keyboard transition means once `pressed_keys` has been consulted.
@@ -834,6 +1216,268 @@ mod tests {
             );
             assert_eq!(out.iter().filter(|(_, is_down)| !*is_down).count(), 1);
         }
+    }
+
+    /// One step of a replay that mixes the keyboard hook with Raw Input.
+    enum Step {
+        /// The hook saw a key-down.
+        Hook(&'static str),
+        /// The hook saw a key-up.
+        HookUp(&'static str),
+        /// Raw Input reported the key, `true` for an up.
+        Raw(&'static str, bool),
+        /// The timer ticked this many ms after the start of the replay.
+        TickAt(u64),
+    }
+
+    /// Replays hook and Raw Input traffic through `HookKeys` and
+    /// `classify_key_transition` the way `handle_hook_key`, `handle_keyboard`
+    /// and the timer drive them, and returns what the sink would emit as
+    /// `(code, is_down)`. Hook and Raw steps happen at the time of the last
+    /// tick.
+    fn replay(steps: &[Step]) -> Vec<(String, bool)> {
+        let start = Instant::now();
+        let mut now = start;
+        let mut pressed = HashSet::new();
+        let mut hook_keys = HookKeys::default();
+        let mut out = Vec::new();
+        for step in steps {
+            match step {
+                Step::Hook(code) => {
+                    hook_keys.hook_down(code, false, now, &mut pressed);
+                }
+                Step::HookUp(code) => {
+                    hook_keys.hook_up(code, false, now, &pressed);
+                }
+                Step::Raw(code, is_up) => {
+                    if !hook_keys.raw_event(code, *is_up, now, &mut pressed) {
+                        continue;
+                    }
+                    let Some(transition) = classify_key_transition(&mut pressed, code, *is_up) else {
+                        continue;
+                    };
+                    if transition == KeyTransition::OrphanUp {
+                        out.push(((*code).to_string(), true));
+                    }
+                    out.push(((*code).to_string(), !*is_up));
+                }
+                Step::TickAt(ms) => {
+                    now = start + Duration::from_millis(*ms);
+                    for event in hook_keys.take_expired(now) {
+                        if apply_swallowed(&mut pressed, &mut hook_keys, &event, now) {
+                            out.push((event.code, event.is_down));
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    fn pairs(list: &[(&str, bool)]) -> Vec<(String, bool)> {
+        list.iter()
+            .map(|(code, is_down)| ((*code).to_string(), *is_down))
+            .collect()
+    }
+
+    #[test]
+    fn alt_tab_plays_tab_when_pressed_not_when_released() {
+        // Measured on Windows 11: the hook sees Tab go down, Raw Input only
+        // ever sees Tab come up. The press must play once the grace period
+        // ends, long before the user lets go of Tab.
+        let out = replay(
+            &[
+                Step::Hook("AltLeft"),
+                Step::Raw("AltLeft", false),
+                Step::Hook("Tab"),
+                Step::TickAt(10),
+                Step::TickAt(30),
+            ]
+        );
+        assert_eq!(out, pairs(&[("AltLeft", true), ("Tab", true)]));
+
+        // Held for a while, then released: a plain up, no second down.
+        let out = replay(
+            &[
+                Step::Hook("AltLeft"),
+                Step::Raw("AltLeft", false),
+                Step::Hook("Tab"),
+                Step::TickAt(30),
+                Step::Hook("Tab"), // auto-repeat while the switcher is open
+                Step::TickAt(600),
+                Step::HookUp("Tab"),
+                Step::Raw("Tab", true),
+                Step::HookUp("AltLeft"),
+                Step::Raw("AltLeft", true),
+                Step::TickAt(700),
+            ]
+        );
+        assert_eq!(
+            out,
+            pairs(&[("AltLeft", true), ("Tab", true), ("Tab", false), ("AltLeft", false)])
+        );
+    }
+
+    #[test]
+    fn a_normal_press_seen_by_both_plays_once() {
+        let out = replay(
+            &[
+                Step::Hook("KeyA"),
+                Step::Raw("KeyA", false),
+                Step::TickAt(30),
+                Step::Hook("KeyA"), // auto-repeat
+                Step::Raw("KeyA", false),
+                Step::TickAt(60),
+                Step::HookUp("KeyA"),
+                Step::Raw("KeyA", true),
+                Step::TickAt(90),
+            ]
+        );
+        assert_eq!(out, pairs(&[("KeyA", true), ("KeyA", false)]));
+    }
+
+    #[test]
+    fn raw_input_arriving_first_still_plays_once() {
+        let out = replay(
+            &[
+                Step::Raw("KeyA", false),
+                Step::Hook("KeyA"),
+                Step::TickAt(30),
+                Step::Raw("KeyA", true),
+                Step::HookUp("KeyA"),
+                Step::TickAt(60),
+            ]
+        );
+        assert_eq!(out, pairs(&[("KeyA", true), ("KeyA", false)]));
+    }
+
+    #[test]
+    fn a_late_raw_input_down_after_the_grace_period_is_not_a_second_press() {
+        let out = replay(
+            &[Step::Hook("KeyA"), Step::TickAt(30), Step::Raw("KeyA", false), Step::Raw("KeyA", true)]
+        );
+        assert_eq!(out, pairs(&[("KeyA", true), ("KeyA", false)]));
+    }
+
+    #[test]
+    fn a_quick_tap_of_a_swallowed_key_plays_down_and_up_once() {
+        // Up arrives inside the grace period: OrphanUp plays the pair and
+        // the timer has nothing left to play.
+        let out = replay(
+            &[Step::Hook("F1"), Step::HookUp("F1"), Step::Raw("F1", true), Step::TickAt(30)]
+        );
+        assert_eq!(out, pairs(&[("F1", true), ("F1", false)]));
+    }
+
+    #[test]
+    fn a_key_raw_input_never_sees_is_released_and_plays_again() {
+        // Another program's hook eats both halves (a remapper, an input
+        // method): Raw Input sees nothing. The release must play from the
+        // hook too, or the next real press of the key stays silent.
+        let out = replay(
+            &[
+                Step::Hook("CapsLock"),
+                Step::TickAt(30),
+                Step::HookUp("CapsLock"),
+                Step::TickAt(60),
+                Step::Hook("CapsLock"),
+                Step::Raw("CapsLock", false),
+                Step::HookUp("CapsLock"),
+                Step::Raw("CapsLock", true),
+                Step::TickAt(90),
+            ]
+        );
+        assert_eq!(
+            out,
+            pairs(
+                &[
+                    ("CapsLock", true),
+                    ("CapsLock", false),
+                    ("CapsLock", true),
+                    ("CapsLock", false),
+                ]
+            )
+        );
+    }
+
+    #[test]
+    fn a_release_nobody_saw_does_not_silence_the_next_press() {
+        // Win+L: the release of L lands on the secure desktop, so neither
+        // the hook nor Raw Input sees it. The next press after unlocking
+        // must still play.
+        let out = replay(
+            &[
+                Step::Hook("KeyL"),
+                Step::Raw("KeyL", false),
+                Step::TickAt(5000),
+                Step::Hook("KeyL"),
+                Step::Raw("KeyL", false),
+                Step::HookUp("KeyL"),
+                Step::Raw("KeyL", true),
+                Step::TickAt(5030),
+            ]
+        );
+        assert_eq!(out, pairs(&[("KeyL", true), ("KeyL", true), ("KeyL", false)]));
+
+        // Same without the hook (it could not be installed): Raw Input alone
+        // also lets the press through.
+        let out = replay(&[Step::Raw("MetaLeft", false), Step::TickAt(5000), Step::Raw("MetaLeft", false)]);
+        assert_eq!(out, pairs(&[("MetaLeft", true), ("MetaLeft", true)]));
+    }
+
+    #[test]
+    fn a_held_key_that_keeps_repeating_is_never_taken_for_released() {
+        let mut steps = vec![Step::Hook("KeyA"), Step::Raw("KeyA", false)];
+        for ms in (300..=3000).step_by(300) {
+            steps.push(Step::TickAt(ms));
+            steps.push(Step::Hook("KeyA"));
+            steps.push(Step::Raw("KeyA", false));
+        }
+        steps.push(Step::HookUp("KeyA"));
+        steps.push(Step::Raw("KeyA", true));
+        steps.push(Step::TickAt(3100));
+        assert_eq!(replay(&steps), pairs(&[("KeyA", true), ("KeyA", false)]));
+    }
+
+    #[test]
+    fn a_late_raw_input_release_after_the_hook_played_it_is_dropped() {
+        let out = replay(
+            &[
+                Step::Hook("KeyX"),
+                Step::TickAt(30),
+                Step::HookUp("KeyX"),
+                Step::TickAt(60),
+                Step::Raw("KeyX", true),
+            ]
+        );
+        assert_eq!(out, pairs(&[("KeyX", true), ("KeyX", false)]));
+    }
+
+    #[test]
+    fn a_press_waits_for_the_full_grace_period() {
+        let start = Instant::now();
+        let mut hook_keys = HookKeys::default();
+        assert!(hook_keys.hook_down("Tab", true, start, &mut HashSet::new()));
+        assert!(hook_keys.take_expired(start + Duration::from_millis(19)).is_empty());
+        let expired = hook_keys.take_expired(start + SWALLOWED_KEY_GRACE);
+        assert_eq!(expired.len(), 1);
+        assert!(expired[0].injected, "an injected press must stay marked injected for the device filter");
+        assert!(hook_keys.is_empty());
+    }
+
+    #[test]
+    fn hook_keys_map_to_the_same_codes_as_raw_input() {
+        // The hook reports sided modifiers (VK_LMENU), Raw Input the generic
+        // VK plus the E0 flag; both must land on one code or the pending
+        // entry would never clear and the key would play twice.
+        assert_eq!(map_vkey_to_code(VK_LMENU as u16, 0x38, false), map_vkey_to_code(VK_MENU as u16, 0x38, false));
+        assert_eq!(map_vkey_to_code(VK_RMENU as u16, 0x38, true), map_vkey_to_code(VK_MENU as u16, 0x38, true));
+        assert_eq!(
+            map_vkey_to_code(VK_RCONTROL as u16, 0x1d, true),
+            map_vkey_to_code(VK_CONTROL as u16, 0x1d, true)
+        );
+        assert_eq!(map_vkey_to_code(VK_RSHIFT as u16, 0x36, false), map_vkey_to_code(VK_SHIFT as u16, 0x36, false));
+        assert_eq!(map_vkey_to_code(VK_TAB as u16, 0x0f, false).as_deref(), Some("Tab"));
     }
 
     /// `usButtonData` as Windows delivers it: a signed delta in an unsigned field.
