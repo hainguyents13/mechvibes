@@ -52,7 +52,50 @@ pub enum AudioCommand {
         update_cache_on_error: bool,
     },
     SwitchDevice(Option<String>), // None = system default
-    ReopenConfiguredDevice,
+    /// Sent by the Windows device notifications after a burst of OS events.
+    /// The engine reopens its output only when the change touches the device
+    /// it plays on (see `OutputDeviceChanges::needs_reopen`).
+    OutputDevicesChanged(OutputDeviceChanges),
+}
+
+/// What happened to the system's audio outputs during one burst of OS
+/// notifications.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct OutputDeviceChanges {
+    /// The PC woke from sleep or hibernation.
+    pub resumed: bool,
+    /// The system default output (console role) changed.
+    pub default_changed: bool,
+    /// Friendly names of outputs that became active.
+    pub arrived: Vec<String>,
+    /// Outputs that went away. `None` when the name could no longer be read.
+    pub gone: Vec<Option<String>>,
+}
+
+impl OutputDeviceChanges {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// Whether the engine, playing on `current_device_id` (`None` = system
+    /// default), has to reopen its stream. Each reopen cuts playing sounds and
+    /// re-resamples the packs, so an output the engine does not use coming or
+    /// going is ignored.
+    pub fn needs_reopen(&self, current_device_id: Option<&str>) -> bool {
+        if self.resumed {
+            return true;
+        }
+        match current_device_id {
+            None | Some("output_default") => self.default_changed,
+            Some(chosen) => {
+                let is_chosen = |name: &str| {
+                    crate::libs::device_manager::device_id_from_name("output", name) == chosen
+                };
+                self.arrived.iter().any(|name| is_chosen(name)) ||
+                    self.gone.iter().any(|name| name.as_deref().is_none_or(is_chosen))
+            }
+        }
+    }
 }
 
 /// Events the engine thread pushes back out for the UI to react to.
@@ -664,23 +707,30 @@ fn handle_command(state: &mut EngineState, event_tx: &Sender<UiEvent>, command: 
             );
             let _ = event_tx.send(UiEvent::DeviceSwitched(result));
         }
-        AudioCommand::ReopenConfiguredDevice => {
+        AudioCommand::OutputDevicesChanged(changes) => {
+            if !changes.needs_reopen(state.current_device_id.as_deref()) {
+                return;
+            }
             let device_id = state.current_device_id.clone();
             match state.switch_device(device_id.clone()) {
                 Ok(label) => {
                     crate::always_print!(
-                        "🔊 [AudioEngine] Reopened output after Windows audio-device change: {}",
+                        "🔊 [AudioEngine] Reopened output after an audio-device change: {}",
                         label
                     );
+                    // Mood follows only a reopen that worked. When the chosen
+                    // device is gone the key sounds go quiet, and Mood stays
+                    // on its old stream and goes quiet with them instead of
+                    // moving to another device.
+                    crate::state::ambiance::reopen_ambiance_player_device(device_id);
                 }
                 Err(e) => {
                     crate::always_eprint!(
-                        "❌ [AudioEngine] Could not reopen output after Windows audio-device change: {}",
+                        "❌ [AudioEngine] Could not reopen output after an audio-device change: {}",
                         e
                     );
                 }
             }
-            crate::state::ambiance::switch_ambiance_player_device(device_id);
         }
     }
 }
@@ -721,10 +771,21 @@ fn run_engine(
     // This loop is purely event-driven: every arm below is a channel receive,
     // and there is no timed arm. Nothing here polls the audio device.
     //
-    // Device recovery is notification-driven on Windows. The notification
-    // worker coalesces OS endpoint/resume events before sending
-    // `ReopenConfiguredDevice`; this loop never polls or enumerates devices
-    // periodically, since enumeration here stalls keystrokes.
+    // A previous design checked once a second that the selected output device
+    // was still present, so it could fall back to the system default on an
+    // unplug. Enumerating devices costs hundreds of milliseconds per call
+    // (cpal activates each device as the list is walked), and running that on
+    // this thread - which both plays the sound and emits the UI event -
+    // stalled keystrokes by up to several seconds. That automatic fallback is
+    // gone by product decision: unplugging the selected device now simply goes
+    // quiet, the config keeps the selection, and the user reselects a device in
+    // Settings (or restarts). Manual switching via `AudioCommand::SwitchDevice`
+    // is unaffected. Do not reintroduce periodic enumeration here.
+    //
+    // On Windows, OS notifications (see `libs::audio_device_notifications`)
+    // send `OutputDevicesChanged` after a resume or a change to the output in
+    // use, so the stream is reopened when the chosen device comes back or the
+    // system default moves. That is event-driven too, not a poll.
     loop {
         crossbeam_channel::select! {
             recv(cmd_rx) -> msg => {
@@ -843,8 +904,9 @@ mod tests {
 
     #[test]
     fn no_device_presence_polling_remains_anywhere_in_the_engine() {
-        // Device changes are detected by OS notifications on Windows. The
-        // engine must not enumerate devices on a timer to detect them.
+        // The watchdog and its off-thread prober were both removed: on unplug
+        // the app goes quiet and the user reselects a device. Nothing should
+        // be enumerating devices on a timer to detect that automatically.
         for removed in [
             "has_output_device_named",
             "DeviceWatchdog",
@@ -861,11 +923,63 @@ mod tests {
 
     #[test]
     fn manual_device_switching_is_still_supported() {
-        // Automatic recovery does not replace the explicit Settings path.
+        // Removing the automatic fallback must not take user-initiated
+        // switching with it - that is the path Settings drives, and it is now
+        // the only way playback moves between devices.
         assert!(runtime_source().contains("AudioCommand::SwitchDevice"));
         assert!(runtime_source().contains("fn switch_device"));
         assert!(runtime_source().contains("UiEvent::DeviceSwitched"));
-        assert!(runtime_source().contains("AudioCommand::ReopenConfiguredDevice"));
+        assert!(runtime_source().contains("AudioCommand::OutputDevicesChanged"));
+    }
+
+    fn headphones_id() -> String {
+        crate::libs::device_manager::device_id_from_name("output", "Headphones")
+    }
+
+    #[test]
+    fn waking_from_sleep_always_reopens() {
+        let changes = OutputDeviceChanges { resumed: true, ..Default::default() };
+        assert!(changes.needs_reopen(None));
+        assert!(changes.needs_reopen(Some(&headphones_id())));
+    }
+
+    #[test]
+    fn a_new_system_default_reopens_only_on_system_default() {
+        let changes = OutputDeviceChanges { default_changed: true, ..Default::default() };
+        assert!(changes.needs_reopen(None));
+        assert!(changes.needs_reopen(Some("output_default")));
+        assert!(!changes.needs_reopen(Some(&headphones_id())));
+    }
+
+    #[test]
+    fn the_chosen_device_coming_back_or_going_away_reopens() {
+        let back = OutputDeviceChanges {
+            arrived: vec!["Headphones".to_string()],
+            ..Default::default()
+        };
+        let gone = OutputDeviceChanges {
+            gone: vec![Some("Headphones".to_string())],
+            ..Default::default()
+        };
+        let unreadable = OutputDeviceChanges { gone: vec![None], ..Default::default() };
+        assert!(back.needs_reopen(Some(&headphones_id())));
+        assert!(gone.needs_reopen(Some(&headphones_id())));
+        assert!(unreadable.needs_reopen(Some(&headphones_id())));
+    }
+
+    #[test]
+    fn another_output_coming_or_going_is_ignored() {
+        // A monitor's HDMI output appears and disappears as the screen sleeps;
+        // that must not cut the sounds playing on the chosen headphones, nor
+        // on the system default (Windows reports a new default separately).
+        let changes = OutputDeviceChanges {
+            arrived: vec!["Monitor (HDMI)".to_string()],
+            gone: vec![Some("Speakers".to_string())],
+            ..Default::default()
+        };
+        assert!(!changes.needs_reopen(Some(&headphones_id())));
+        assert!(!changes.needs_reopen(None));
+        assert!(OutputDeviceChanges::default().is_empty());
     }
 
     #[test]

@@ -71,7 +71,7 @@ impl Drop for AlsaErrorSuppressor {
 /// The hash is FNV-1a rather than `DefaultHasher` on purpose: std makes no
 /// stability guarantee across Rust versions, and an ID that changes under the
 /// user would unpin their device on upgrade.
-fn device_id_from_name(prefix: &str, name: &str) -> String {
+pub(crate) fn device_id_from_name(prefix: &str, name: &str) -> String {
     const FNV_OFFSET: u64 = 0xcbf29ce484222325;
     const FNV_PRIME: u64 = 0x100000001b3;
 
