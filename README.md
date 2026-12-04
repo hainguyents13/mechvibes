@@ -245,7 +245,6 @@ For architecture details, see [docs/system-architecture.md](docs/system-architec
 - Check that **Enable all sounds** is on (on the Home page, or press `Ctrl+Alt+M`). The setting is saved, so it stays off across restarts.
 - Check that a sound pack is selected on the Home page, and that its volume is not at zero.
 - Check your system volume and the output device in Settings.
-- On Windows, Mechvibes reopens its audio stream after output-device changes and waking from sleep. If sound still does not return, switch the output device in Settings and export logs from Settings > Debug.
 
 **macOS: sounds only play while the app window is focused?**
 - Click the Mechvibes icon in the menu bar: a red "Grant Input Monitoring…" line means it is missing.

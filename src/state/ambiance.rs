@@ -44,6 +44,10 @@ enum AmbianceEngineCommand {
     SwitchDevice {
         device_id: Option<String>,
         resume: Vec<(String, PathBuf, f32)>, // (sound_id, file, effective_volume)
+        /// Open the system default when `device_id` cannot be opened. Off when
+        /// reopening after a device change, so Mood goes quiet with the key
+        /// sounds instead of moving to another device.
+        fall_back_to_default: bool,
     },
 }
 
@@ -116,6 +120,17 @@ fn send_engine_command(command: AmbianceEngineCommand) {
 /// `Sink`s are bound to the old `OutputStreamHandle` and can't just move
 /// over. No-ops if the engine hasn't started yet.
 pub fn switch_ambiance_player_device(device_id: Option<String>) {
+    send_switch_device(device_id, true);
+}
+
+/// Reopens Mood on `device_id` after an OS audio-device change, once the key
+/// sounds reopened on it. Unlike a switch from Settings it never falls back to
+/// the system default: if the device cannot be opened, Mood stays quiet.
+pub fn reopen_ambiance_player_device(device_id: Option<String>) {
+    send_switch_device(device_id, false);
+}
+
+fn send_switch_device(device_id: Option<String>, fall_back_to_default: bool) {
     let resume = get_global_ambiance_player_state_copy()
         .map(|state| {
             if !state.is_audible() {
@@ -132,7 +147,11 @@ pub fn switch_ambiance_player_device(device_id: Option<String>) {
         })
         .unwrap_or_default();
 
-    send_engine_command(AmbianceEngineCommand::SwitchDevice { device_id, resume });
+    send_engine_command(AmbianceEngineCommand::SwitchDevice {
+        device_id,
+        resume,
+        fall_back_to_default,
+    });
 }
 
 /// Opens, decodes, and starts a looping `Sink` for the file at `path` on
@@ -157,13 +176,19 @@ fn build_ambiance_sink(
     Ok(sink)
 }
 
-fn open_stream(device_id: Option<&str>) -> Result<(OutputStream, OutputStreamHandle), String> {
+fn open_stream(
+    device_id: Option<&str>,
+    fall_back_to_default: bool
+) -> Result<(OutputStream, OutputStreamHandle), String> {
     if let Some(id) = device_id {
         let device_manager = DeviceManager::new();
         if let Ok(Some(device)) = device_manager.get_output_device_by_id(id) {
             if let Ok(pair) = rodio::OutputStream::try_from_device(&device) {
                 return Ok(pair);
             }
+        }
+        if !fall_back_to_default {
+            return Err(format!("Failed to open device {}", id));
         }
         crate::always_eprint!("❌ [Ambiance] Failed to open device {}, falling back to default", id);
     }
@@ -188,7 +213,7 @@ pub fn initialize_global_ambiance_player() {
     // and never leave this thread; SwitchDevice rebuilds it in place here.
     thread::spawn(move || {
         let initial_device = crate::state::config_writer::current().selected_audio_device;
-        let (mut stream, mut stream_handle) = match open_stream(initial_device.as_deref()) {
+        let (mut stream, mut stream_handle) = match open_stream(initial_device.as_deref(), true) {
             Ok(pair) => pair,
             Err(e) => {
                 crate::always_eprint!("❌ [Ambiance] Failed to open audio stream: {}", e);
@@ -235,8 +260,8 @@ pub fn initialize_global_ambiance_player() {
                         sink.pause();
                     }
                 }
-                AmbianceEngineCommand::SwitchDevice { device_id, resume } => {
-                    match open_stream(device_id.as_deref()) {
+                AmbianceEngineCommand::SwitchDevice { device_id, resume, fall_back_to_default } => {
+                    match open_stream(device_id.as_deref(), fall_back_to_default) {
                         Ok((new_stream, new_handle)) => {
                             // Sinks are bound to the stream_handle they were
                             // created from and can't move to the new stream,
