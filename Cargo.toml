@@ -97,13 +97,17 @@ block2 = "0.6"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.52"
-# Microphone-in-use detection (src/libs/mic_activity.rs). Same version and
-# features cpal already builds, so this adds nothing to compile.
+# Microphone-in-use detection (src/libs/mic_activity.rs) and audio-device
+# notifications (src/libs/audio_device_notifications.rs). Same version cpal
+# already builds.
 windows = { version = "0.54", features = [
   "Win32_Foundation",
+  "Win32_Devices_FunctionDiscovery",
   "Win32_Media_Audio",
   "Win32_System_Com",
   "Win32_System_Com_StructuredStorage",
+  "Win32_UI_Shell_PropertiesSystem",
+  "implement",
 ] }
 winapi = { version = "0.3", features = [
   "wincon",

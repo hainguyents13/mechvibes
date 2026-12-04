@@ -52,6 +52,55 @@ pub enum AudioCommand {
         update_cache_on_error: bool,
     },
     SwitchDevice(Option<String>), // None = system default
+    /// Sent by the Windows device notifications after a burst of OS events.
+    /// The engine reopens its output only when the change touches the device
+    /// it plays on (see `OutputDeviceChanges::needs_reopen`). `reply` gets
+    /// `false` only when a reopen was needed and failed, so the sender can
+    /// try again later; the engine itself never waits or retries.
+    OutputDevicesChanged {
+        changes: OutputDeviceChanges,
+        reply: std::sync::mpsc::Sender<bool>,
+    },
+}
+
+/// What happened to the system's audio outputs during one burst of OS
+/// notifications.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct OutputDeviceChanges {
+    /// The PC woke from sleep or hibernation.
+    pub resumed: bool,
+    /// The system default output (console role) changed.
+    pub default_changed: bool,
+    /// Friendly names of outputs that became active.
+    pub arrived: Vec<String>,
+    /// Outputs that went away. `None` when the name could no longer be read.
+    pub gone: Vec<Option<String>>,
+}
+
+impl OutputDeviceChanges {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// Whether the engine, playing on `current_device_id` (`None` = system
+    /// default), has to reopen its stream. Each reopen cuts playing sounds and
+    /// re-resamples the packs, so an output the engine does not use coming or
+    /// going is ignored.
+    pub fn needs_reopen(&self, current_device_id: Option<&str>) -> bool {
+        if self.resumed {
+            return true;
+        }
+        match current_device_id {
+            None | Some("output_default") => self.default_changed,
+            Some(chosen) => {
+                let is_chosen = |name: &str| {
+                    crate::libs::device_manager::device_id_from_name("output", name) == chosen
+                };
+                self.arrived.iter().any(|name| is_chosen(name)) ||
+                    self.gone.iter().any(|name| name.as_deref().is_none_or(is_chosen))
+            }
+        }
+    }
 }
 
 /// Events the engine thread pushes back out for the UI to react to.
@@ -111,6 +160,8 @@ pub fn spawn_engine(
     // Both launch paths (window and headless) come through here, so the
     // microphone watcher starts with every engine.
     crate::libs::mic_activity::spawn_watcher(handle.clone());
+    #[cfg(target_os = "windows")]
+    crate::libs::audio_device_notifications::spawn(handle.clone());
 
     let _ = ENGINE_HANDLE.set(handle.clone());
     let _ = UI_EVENT_RX.set(event_rx);
@@ -167,6 +218,17 @@ pub(super) struct EngineState {
     mouse_sound_enabled: bool,
 }
 
+/// A stream `open_stream` opened, with what it was opened on.
+struct OpenedStream {
+    stream: OutputStream,
+    handle: OutputStreamHandle,
+    /// `None` = system default.
+    device_id: Option<String>,
+    /// Read from the device just opened, so a switch does not walk the device
+    /// list a second time to learn it.
+    sample_rate: Option<u32>,
+}
+
 /// Opens a stream for `device_id` (`None` = system default). Does NOT fall
 /// back silently - callers decide what to do on `Err` (see `switch_device`,
 /// which keeps the previous device on failure, vs `EngineState::new`, which
@@ -174,14 +236,19 @@ pub(super) struct EngineState {
 fn open_stream(
     device_manager: &DeviceManager,
     device_id: Option<&str>
-) -> Result<(OutputStream, OutputStreamHandle, Option<String>), String> {
+) -> Result<OpenedStream, String> {
     match device_id {
         Some(id) => {
             match device_manager.get_output_device_by_id(id) {
                 Ok(Some(device)) => {
                     rodio::OutputStream
                         ::try_from_device(&device)
-                        .map(|(stream, handle)| (stream, handle, Some(id.to_string())))
+                        .map(|(stream, handle)| OpenedStream {
+                            stream,
+                            handle,
+                            device_id: Some(id.to_string()),
+                            sample_rate: DeviceManager::output_sample_rate(&device),
+                        })
                         .map_err(|e| format!("Failed to open stream for device {}: {}", id, e))
                 }
                 Ok(None) => Err(format!("Device {} not found", id)),
@@ -189,12 +256,23 @@ fn open_stream(
             }
         }
         None => {
+            let sample_rate = device_manager
+                .default_output_device()
+                .and_then(|device| DeviceManager::output_sample_rate(&device));
             rodio::OutputStream
                 ::try_default()
-                .map(|(stream, handle)| (stream, handle, None))
+                .map(|(stream, handle)| OpenedStream { stream, handle, device_id: None, sample_rate })
                 .map_err(|e| format!("Failed to open default audio output stream: {}", e))
         }
     }
+}
+
+/// Whether the packs have to be resampled for a stream at `new_rate`. They
+/// were last resampled to `old_rate`, so the same rate (the usual case when
+/// reopening the same device, or two 48 kHz devices) needs no work. Channel
+/// count plays no part: resampling keeps the pack's own channels.
+fn rate_changed(old_rate: Option<u32>, new_rate: Option<u32>) -> bool {
+    old_rate != new_rate
 }
 
 impl EngineState {
@@ -202,19 +280,19 @@ impl EngineState {
         let device_manager = DeviceManager::new();
         let config = crate::state::config_writer::current();
 
-        let (stream, stream_handle, opened_device_id) = open_stream(
+        let opened = open_stream(
             &device_manager,
             config.selected_audio_device.as_deref()
         ).unwrap_or_else(|e| {
             crate::always_eprint!("❌ [AudioEngine] {} - falling back to default", e);
             open_stream(&device_manager, None).expect("Failed to open default audio output stream")
         });
-        let current_device_id = opened_device_id.or(config.selected_audio_device.clone());
-        let device_rate = device_manager.get_current_output_sample_rate();
+        let current_device_id = opened.device_id.or(config.selected_audio_device.clone());
+        let device_rate = opened.sample_rate;
 
         Self {
-            stream,
-            stream_handle,
+            stream: opened.stream,
+            stream_handle: opened.handle,
             device_manager,
             current_device_id,
             device_rate,
@@ -289,33 +367,34 @@ impl EngineState {
         // On Err, `self` is left untouched entirely - the previous device
         // keeps playing, matching the "keep current sound, report error"
         // requirement (Phase 3 success criteria).
-        let (new_stream, new_handle, opened_device_id) = open_stream(
-            &self.device_manager,
-            device_id.as_deref()
-        )?;
+        let opened = open_stream(&self.device_manager, device_id.as_deref())?;
 
         // Re-resample cached original samples to the new device's rate so
-        // in-flight soundpacks keep playing correctly without a reload.
-        let new_rate = self.device_manager.get_current_output_sample_rate();
-        if let Some((orig_samples, channels, orig_rate)) = &self.keyboard_samples_original {
-            self.keyboard_samples = Some(
-                resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
-            );
-        }
-        if let Some((orig_samples, channels, orig_rate)) = &self.mouse_samples_original {
-            self.mouse_samples = Some(
-                resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
-            );
+        // in-flight soundpacks keep playing correctly without a reload. This
+        // runs on the thread that plays keystrokes, so it is skipped when the
+        // rate did not change.
+        let new_rate = opened.sample_rate;
+        if rate_changed(self.device_rate, new_rate) {
+            if let Some((orig_samples, channels, orig_rate)) = &self.keyboard_samples_original {
+                self.keyboard_samples = Some(
+                    resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
+                );
+            }
+            if let Some((orig_samples, channels, orig_rate)) = &self.mouse_samples_original {
+                self.mouse_samples = Some(
+                    resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
+                );
+            }
         }
 
         // Drop old voices/stream only after the new one is confirmed open,
         // so a failed switch leaves the previous device still playing.
         self.key_sinks.clear();
         self.mouse_sinks.clear();
-        self.stream = new_stream;
-        self.stream_handle = new_handle;
+        self.stream = opened.stream;
+        self.stream_handle = opened.handle;
         self.device_rate = new_rate;
-        self.current_device_id = opened_device_id.clone().or(device_id);
+        self.current_device_id = opened.device_id.or(device_id);
 
         let label = self.current_device_id.clone().unwrap_or_else(|| "System Default".to_string());
         Ok(label)
@@ -661,6 +740,34 @@ fn handle_command(state: &mut EngineState, event_tx: &Sender<UiEvent>, command: 
             );
             let _ = event_tx.send(UiEvent::DeviceSwitched(result));
         }
+        AudioCommand::OutputDevicesChanged { changes, reply } => {
+            if !changes.needs_reopen(state.current_device_id.as_deref()) {
+                let _ = reply.send(true);
+                return;
+            }
+            let device_id = state.current_device_id.clone();
+            let result = state.switch_device(device_id.clone());
+            let _ = reply.send(result.is_ok());
+            match result {
+                Ok(label) => {
+                    crate::always_print!(
+                        "🔊 [AudioEngine] Reopened output after an audio-device change: {}",
+                        label
+                    );
+                    // Mood follows only a reopen that worked. When the chosen
+                    // device is gone the key sounds go quiet, and Mood stays
+                    // on its old stream and goes quiet with them instead of
+                    // moving to another device.
+                    crate::state::ambiance::reopen_ambiance_player_device(device_id);
+                }
+                Err(e) => {
+                    crate::always_eprint!(
+                        "❌ [AudioEngine] Could not reopen output after an audio-device change: {}",
+                        e
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -710,6 +817,11 @@ fn run_engine(
     // quiet, the config keeps the selection, and the user reselects a device in
     // Settings (or restarts). Manual switching via `AudioCommand::SwitchDevice`
     // is unaffected. Do not reintroduce periodic enumeration here.
+    //
+    // On Windows, OS notifications (see `libs::audio_device_notifications`)
+    // send `OutputDevicesChanged` after a resume or a change to the output in
+    // use, so the stream is reopened when the chosen device comes back or the
+    // system default moves. That is event-driven too, not a poll.
     loop {
         crossbeam_channel::select! {
             recv(cmd_rx) -> msg => {
@@ -853,6 +965,76 @@ mod tests {
         assert!(runtime_source().contains("AudioCommand::SwitchDevice"));
         assert!(runtime_source().contains("fn switch_device"));
         assert!(runtime_source().contains("UiEvent::DeviceSwitched"));
+        assert!(runtime_source().contains("AudioCommand::OutputDevicesChanged"));
+    }
+
+    #[test]
+    fn a_reopen_at_the_same_rate_skips_the_resample() {
+        // Resampling a whole pack runs on the thread that plays keystrokes;
+        // reopening the same device after a resume must not pay for it.
+        assert!(!rate_changed(Some(48_000), Some(48_000)));
+        assert!(!rate_changed(None, None));
+        assert!(rate_changed(Some(48_000), Some(44_100)));
+        assert!(rate_changed(None, Some(48_000)));
+        assert!(rate_changed(Some(48_000), None));
+    }
+
+    #[test]
+    fn a_switch_reads_the_rate_from_the_device_it_opened() {
+        // Asking for the rate separately walked the device list a second time,
+        // and from the config rather than the device actually opened.
+        assert!(!runtime_source().contains("get_current_output_sample_rate"));
+        assert!(runtime_source().contains("rate_changed(self.device_rate, new_rate)"));
+    }
+
+    fn headphones_id() -> String {
+        crate::libs::device_manager::device_id_from_name("output", "Headphones")
+    }
+
+    #[test]
+    fn waking_from_sleep_always_reopens() {
+        let changes = OutputDeviceChanges { resumed: true, ..Default::default() };
+        assert!(changes.needs_reopen(None));
+        assert!(changes.needs_reopen(Some(&headphones_id())));
+    }
+
+    #[test]
+    fn a_new_system_default_reopens_only_on_system_default() {
+        let changes = OutputDeviceChanges { default_changed: true, ..Default::default() };
+        assert!(changes.needs_reopen(None));
+        assert!(changes.needs_reopen(Some("output_default")));
+        assert!(!changes.needs_reopen(Some(&headphones_id())));
+    }
+
+    #[test]
+    fn the_chosen_device_coming_back_or_going_away_reopens() {
+        let back = OutputDeviceChanges {
+            arrived: vec!["Headphones".to_string()],
+            ..Default::default()
+        };
+        let gone = OutputDeviceChanges {
+            gone: vec![Some("Headphones".to_string())],
+            ..Default::default()
+        };
+        let unreadable = OutputDeviceChanges { gone: vec![None], ..Default::default() };
+        assert!(back.needs_reopen(Some(&headphones_id())));
+        assert!(gone.needs_reopen(Some(&headphones_id())));
+        assert!(unreadable.needs_reopen(Some(&headphones_id())));
+    }
+
+    #[test]
+    fn another_output_coming_or_going_is_ignored() {
+        // A monitor's HDMI output appears and disappears as the screen sleeps;
+        // that must not cut the sounds playing on the chosen headphones, nor
+        // on the system default (Windows reports a new default separately).
+        let changes = OutputDeviceChanges {
+            arrived: vec!["Monitor (HDMI)".to_string()],
+            gone: vec![Some("Speakers".to_string())],
+            ..Default::default()
+        };
+        assert!(!changes.needs_reopen(Some(&headphones_id())));
+        assert!(!changes.needs_reopen(None));
+        assert!(OutputDeviceChanges::default().is_empty());
     }
 
     #[test]

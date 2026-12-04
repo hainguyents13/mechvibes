@@ -71,7 +71,7 @@ impl Drop for AlsaErrorSuppressor {
 /// The hash is FNV-1a rather than `DefaultHasher` on purpose: std makes no
 /// stability guarantee across Rust versions, and an ID that changes under the
 /// user would unpin their device on upgrade.
-fn device_id_from_name(prefix: &str, name: &str) -> String {
+pub(crate) fn device_id_from_name(prefix: &str, name: &str) -> String {
     const FNV_OFFSET: u64 = 0xcbf29ce484222325;
     const FNV_PRIME: u64 = 0x100000001b3;
 
@@ -372,26 +372,19 @@ impl DeviceManager {
         }
     }
 
-    /// Get the sample rate of the currently selected output device (or the
-    /// system default if none selected/available). Returns `None` on any
-    /// enumeration/config error - callers should treat that as "skip
-    /// resampling, keep the file's native rate" (same as pre-resample
-    /// baseline behavior), not assume a hardcoded rate: guessing wrong would
-    /// make rodio's realtime resampler run on top of ours, which is worse
-    /// than not resampling at all.
-    pub fn get_current_output_sample_rate(&self) -> Option<u32> {
-        let config = crate::state::config_writer::current();
+    /// The system default output. Asks the backend for one device, without
+    /// walking the whole device list.
+    pub fn default_output_device(&self) -> Option<Device> {
+        self.host.default_output_device()
+    }
 
-        let device = match &config.selected_audio_device {
-            Some(device_id) =>
-                match self.get_output_device_by_id(device_id) {
-                    Ok(Some(device)) => Some(device),
-                    _ => self.host.default_output_device(),
-                }
-            None => self.host.default_output_device(),
-        };
-
-        device.and_then(|d| d.default_output_config().ok()).map(|c| c.sample_rate().0)
+    /// The sample rate `device` plays at. Returns `None` on any config error -
+    /// callers should treat that as "skip resampling, keep the file's native
+    /// rate" (same as pre-resample baseline behavior), not assume a hardcoded
+    /// rate: guessing wrong would make rodio's realtime resampler run on top
+    /// of ours, which is worse than not resampling at all.
+    pub fn output_sample_rate(device: &Device) -> Option<u32> {
+        device.default_output_config().ok().map(|c| c.sample_rate().0)
     }
 }
 

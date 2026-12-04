@@ -132,8 +132,12 @@ The architecture prioritizes:
 The automatic device-presence polling (1-second timer checking `has_output_device_named()`, auto-fallback on 2 strikes) was removed entirely. Reason: cpal's device enumeration costs hundreds of milliseconds per call, and running it on the engine loop (which also plays sound and emits UI events) stalled keystrokes by up to several seconds.
 
 **New behavior on device unplug:**
-- Unplugging the selected output device → app goes silent.
+- Unplugging the selected output device → app goes silent, Mood included.
 - Config keeps the selection; user manually reselects in Settings or restarts.
+- On Windows, `libs/audio_device_notifications.rs` listens for Core Audio endpoint notifications (MTA thread, render endpoints only, by the `{0.0.0.` ID prefix) and the resume power broadcast (hidden window). It collapses each burst into one `AudioCommand::OutputDevicesChanged`. The engine reopens its output only after a resume, when the console-role default changes while on System Default, or when the chosen device becomes active or goes away (matched by friendly name). So plugging the chosen device back in restores sound without polling.
+- Mood (`state/ambiance.rs`) is reopened only when the key-sound reopen succeeded, and in that path it never falls back to the default device.
+- The engine answers each `OutputDevicesChanged` with whether the reopen worked. After a resume or a new default, a failed reopen is retried by the notification worker (0.5, 1, 2, 4, 8 s), since the endpoint may not be ready yet and no later event would follow. The engine thread never sleeps for it.
+- A reopen reads the sample rate from the device it just opened and skips re-resampling the packs when the rate is unchanged.
 - Manual switching via `AudioCommand::SwitchDevice` is unaffected.
 - At startup, the saved device selection is attempted; if unavailable, falls back to system default (no startup-only fallback applies at runtime).
 
@@ -353,7 +357,7 @@ pub enum UiEvent {
     PackLoaded { is_keyboard: bool, result: Result<String, String> },
 }
 ```
-Note: `DeviceLost` was removed in Phase 7 (watchdog removal). On device unplug, the app goes silent with no event.
+Note: `DeviceLost` was removed in Phase 7 (watchdog removal). On device unplug, the app goes silent with no event. On Windows, the stream is reopened when the chosen device returns (see above), also with no UI event.
 
 ## Critical Design Decisions & Rationale
 
@@ -363,7 +367,7 @@ Note: `DeviceLost` was removed in Phase 7 (watchdog removal). On device unplug, 
 | **Windows worker process** | In-process Raw Input (Phase 4) | tao/wry's Raw Input registration conflicts with ours at the process level — empirically verified. Only solution is separate process. |
 | **Voice pool (Vec) not HashMap** | Keep per-key HashMap with hard eviction | HashMap `insert()` drops the old sink immediately → click/chop. Voice pool with soft fade-out over 10ms preserves tail. |
 | **Offline resampling (rubato)** | Real-time resampling (rodio default) | Offline sinc (higher quality) vs. real-time linear (faster, lower quality). Audio is the main product; offline is negligible cost at load time. |
-| **No device watchdog** | Previous design: 1s poll timer with auto-fallback | Polling cost hundreds of milliseconds per check, stalling keystrokes. User decision: go silent on unplug instead of polling. Manual switch (Settings) remains the only way to change devices. |
+| **No device polling watchdog** | Previous design: 1s poll timer with auto-fallback | Polling cost hundreds of milliseconds per check, stalling keystrokes. User decision: go silent on unplug instead of polling. On Windows, OS notifications reopen the stream when the chosen device returns or the default moves; elsewhere a manual switch (Settings) is needed. |
 | **No device config in worker** | Worker reads config directly | Config lives in UI (persistence, multi-process coordination). Pipe remains one-directional. Host applies filtering post-capture. |
 | **Ambiance on separate thread** | Ambiance sharing keyboard engine stream | Ambiance is long-lived (can play for minutes). Sharing a stream would mix device-switch logic. Separate `OutputStream` is cleaner; only downside is 2 audio threads. |
 
