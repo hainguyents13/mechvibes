@@ -31,6 +31,22 @@ const COALESCE_WINDOW: Duration = Duration::from_millis(400);
 /// Render (output) endpoint IDs start with this; capture ones with `{0.0.1.`.
 const RENDER_ENDPOINT_PREFIX: &str = "{0.0.0.";
 
+/// Waits before each new try when a reopen after a resume or a default change
+/// failed. Windows sends the resume message before the audio service has
+/// rebuilt every endpoint, and if the default stays the same device nothing
+/// else would follow, so the worker tries again on its own for about 15 s.
+const RETRY_DELAYS: [Duration; 5] = [
+    Duration::from_millis(500),
+    Duration::from_secs(1),
+    Duration::from_secs(2),
+    Duration::from_secs(4),
+    Duration::from_secs(8),
+];
+
+/// How long to wait for the engine to say whether a reopen worked. The engine
+/// may be busy loading a pack; with no answer, the worker does not retry.
+const REPLY_TIMEOUT: Duration = Duration::from_secs(30);
+
 /// One OS notification that may concern the audio output.
 #[derive(Debug)]
 enum Notification {
@@ -127,25 +143,90 @@ fn run_notification_worker(
     let endpoints = register_endpoint_notifications(tx);
     let enumerator = endpoints.as_ref().map(|(enumerator, _)| enumerator);
 
-    while let Ok(first) = rx.recv() {
-        let mut burst = vec![first];
-        loop {
-            match rx.recv_timeout(COALESCE_WINDOW) {
-                Ok(notification) => burst.push(notification),
-                Err(RecvTimeoutError::Timeout) => break,
+    // A failed reopen waiting to be tried again: what to resend, how many
+    // tries were made, and how long to wait before the next one.
+    let mut retry: Option<(OutputDeviceChanges, usize, Duration)> = None;
+    loop {
+        // Block until the OS says something; while a retry is due, wait at
+        // most until then.
+        let first = match &retry {
+            None => match rx.recv() {
+                Ok(notification) => Some(notification),
+                Err(_) => return,
+            },
+            Some((_, _, delay)) => match rx.recv_timeout(*delay) {
+                Ok(notification) => Some(notification),
+                Err(RecvTimeoutError::Timeout) => None,
                 Err(RecvTimeoutError::Disconnected) => return,
+            },
+        };
+
+        let fresh = first.is_some();
+        let mut changes = match first {
+            Some(first) => {
+                let mut burst = vec![first];
+                loop {
+                    match rx.recv_timeout(COALESCE_WINDOW) {
+                        Ok(notification) => burst.push(notification),
+                        Err(RecvTimeoutError::Timeout) => break,
+                        Err(RecvTimeoutError::Disconnected) => return,
+                    }
+                }
+                collect_changes(burst, enumerator)
+            }
+            None => OutputDeviceChanges::default(),
+        };
+        let mut attempts = 0;
+        if let Some((pending, made, _)) = retry.take() {
+            changes.resumed |= pending.resumed;
+            changes.default_changed |= pending.default_changed;
+            // Fresh news starts the tries over; a retry that came due with
+            // nothing new carries the count on.
+            if !fresh {
+                attempts = made;
             }
         }
+        if changes.is_empty() {
+            continue;
+        }
 
-        let changes = collect_changes(burst, enumerator);
-        if !changes.is_empty() {
-            crate::always_print!(
-                "🔄 [AudioNotifications] Windows reported an audio-device change: {:?}",
-                changes
-            );
-            engine.send(AudioCommand::OutputDevicesChanged(changes));
+        crate::always_print!(
+            "🔄 [AudioNotifications] Audio-device change (try {}): {:?}",
+            attempts + 1,
+            changes
+        );
+        let (reply_tx, reply_rx) = mpsc::channel();
+        engine.send(AudioCommand::OutputDevicesChanged { changes: changes.clone(), reply: reply_tx });
+        let reopened = reply_rx.recv_timeout(REPLY_TIMEOUT).unwrap_or(true);
+        if !reopened {
+            retry = retry_after_failure(&changes, attempts);
+            if retry.is_none() && (changes.resumed || changes.default_changed) {
+                crate::always_eprint!(
+                    "❌ [AudioNotifications] Giving up reopening the audio output for now"
+                );
+            }
         }
     }
+}
+
+/// What to try again, and after how long, once a reopen for `changes` failed
+/// after `attempts_made` earlier tries. Only a resume or a new default is
+/// retried: those have no later event to bring the sound back. A chosen
+/// device that is gone stays quiet until Windows reports it back.
+fn retry_after_failure(
+    changes: &OutputDeviceChanges,
+    attempts_made: usize,
+) -> Option<(OutputDeviceChanges, usize, Duration)> {
+    if !changes.resumed && !changes.default_changed {
+        return None;
+    }
+    let delay = *RETRY_DELAYS.get(attempts_made)?;
+    let again = OutputDeviceChanges {
+        resumed: changes.resumed,
+        default_changed: changes.default_changed,
+        ..Default::default()
+    };
+    Some((again, attempts_made + 1, delay))
 }
 
 /// Registers for Core Audio endpoint notifications on this thread's MTA.
@@ -326,5 +407,57 @@ fn run_power_notification_window() {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_reopen_after_resume_is_tried_again_with_growing_waits() {
+        let changes = OutputDeviceChanges { resumed: true, ..Default::default() };
+        let mut attempts = 0;
+        let mut waits = Vec::new();
+        while let Some((again, made, delay)) = retry_after_failure(&changes, attempts) {
+            assert!(again.resumed);
+            assert_eq!(made, attempts + 1);
+            waits.push(delay);
+            attempts = made;
+        }
+        assert_eq!(waits, RETRY_DELAYS.to_vec());
+        assert!(waits.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    #[test]
+    fn a_failed_reopen_after_a_new_default_is_tried_again() {
+        let changes = OutputDeviceChanges { default_changed: true, ..Default::default() };
+        let (again, _, _) = retry_after_failure(&changes, 0).expect("retried");
+        assert!(again.default_changed);
+        assert!(!again.resumed);
+    }
+
+    #[test]
+    fn a_chosen_device_that_is_gone_is_not_retried() {
+        // It comes back with its own "became active" notification; trying
+        // again on a timer would only walk the device list for nothing.
+        let changes = OutputDeviceChanges {
+            gone: vec![Some("Headphones".to_string())],
+            ..Default::default()
+        };
+        assert!(retry_after_failure(&changes, 0).is_none());
+    }
+
+    #[test]
+    fn a_retry_resends_only_the_resume_and_default_flags() {
+        let changes = OutputDeviceChanges {
+            resumed: true,
+            arrived: vec!["Monitor (HDMI)".to_string()],
+            gone: vec![None],
+            ..Default::default()
+        };
+        let (again, _, _) = retry_after_failure(&changes, 0).expect("retried");
+        assert!(again.arrived.is_empty());
+        assert!(again.gone.is_empty());
     }
 }
