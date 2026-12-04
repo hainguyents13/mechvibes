@@ -54,8 +54,13 @@ pub enum AudioCommand {
     SwitchDevice(Option<String>), // None = system default
     /// Sent by the Windows device notifications after a burst of OS events.
     /// The engine reopens its output only when the change touches the device
-    /// it plays on (see `OutputDeviceChanges::needs_reopen`).
-    OutputDevicesChanged(OutputDeviceChanges),
+    /// it plays on (see `OutputDeviceChanges::needs_reopen`). `reply` gets
+    /// `false` only when a reopen was needed and failed, so the sender can
+    /// try again later; the engine itself never waits or retries.
+    OutputDevicesChanged {
+        changes: OutputDeviceChanges,
+        reply: std::sync::mpsc::Sender<bool>,
+    },
 }
 
 /// What happened to the system's audio outputs during one burst of OS
@@ -213,6 +218,17 @@ pub(super) struct EngineState {
     mouse_sound_enabled: bool,
 }
 
+/// A stream `open_stream` opened, with what it was opened on.
+struct OpenedStream {
+    stream: OutputStream,
+    handle: OutputStreamHandle,
+    /// `None` = system default.
+    device_id: Option<String>,
+    /// Read from the device just opened, so a switch does not walk the device
+    /// list a second time to learn it.
+    sample_rate: Option<u32>,
+}
+
 /// Opens a stream for `device_id` (`None` = system default). Does NOT fall
 /// back silently - callers decide what to do on `Err` (see `switch_device`,
 /// which keeps the previous device on failure, vs `EngineState::new`, which
@@ -220,14 +236,19 @@ pub(super) struct EngineState {
 fn open_stream(
     device_manager: &DeviceManager,
     device_id: Option<&str>
-) -> Result<(OutputStream, OutputStreamHandle, Option<String>), String> {
+) -> Result<OpenedStream, String> {
     match device_id {
         Some(id) => {
             match device_manager.get_output_device_by_id(id) {
                 Ok(Some(device)) => {
                     rodio::OutputStream
                         ::try_from_device(&device)
-                        .map(|(stream, handle)| (stream, handle, Some(id.to_string())))
+                        .map(|(stream, handle)| OpenedStream {
+                            stream,
+                            handle,
+                            device_id: Some(id.to_string()),
+                            sample_rate: DeviceManager::output_sample_rate(&device),
+                        })
                         .map_err(|e| format!("Failed to open stream for device {}: {}", id, e))
                 }
                 Ok(None) => Err(format!("Device {} not found", id)),
@@ -235,12 +256,23 @@ fn open_stream(
             }
         }
         None => {
+            let sample_rate = device_manager
+                .default_output_device()
+                .and_then(|device| DeviceManager::output_sample_rate(&device));
             rodio::OutputStream
                 ::try_default()
-                .map(|(stream, handle)| (stream, handle, None))
+                .map(|(stream, handle)| OpenedStream { stream, handle, device_id: None, sample_rate })
                 .map_err(|e| format!("Failed to open default audio output stream: {}", e))
         }
     }
+}
+
+/// Whether the packs have to be resampled for a stream at `new_rate`. They
+/// were last resampled to `old_rate`, so the same rate (the usual case when
+/// reopening the same device, or two 48 kHz devices) needs no work. Channel
+/// count plays no part: resampling keeps the pack's own channels.
+fn rate_changed(old_rate: Option<u32>, new_rate: Option<u32>) -> bool {
+    old_rate != new_rate
 }
 
 impl EngineState {
@@ -248,19 +280,19 @@ impl EngineState {
         let device_manager = DeviceManager::new();
         let config = crate::state::config_writer::current();
 
-        let (stream, stream_handle, opened_device_id) = open_stream(
+        let opened = open_stream(
             &device_manager,
             config.selected_audio_device.as_deref()
         ).unwrap_or_else(|e| {
             crate::always_eprint!("❌ [AudioEngine] {} - falling back to default", e);
             open_stream(&device_manager, None).expect("Failed to open default audio output stream")
         });
-        let current_device_id = opened_device_id.or(config.selected_audio_device.clone());
-        let device_rate = device_manager.get_current_output_sample_rate();
+        let current_device_id = opened.device_id.or(config.selected_audio_device.clone());
+        let device_rate = opened.sample_rate;
 
         Self {
-            stream,
-            stream_handle,
+            stream: opened.stream,
+            stream_handle: opened.handle,
             device_manager,
             current_device_id,
             device_rate,
@@ -335,33 +367,34 @@ impl EngineState {
         // On Err, `self` is left untouched entirely - the previous device
         // keeps playing, matching the "keep current sound, report error"
         // requirement (Phase 3 success criteria).
-        let (new_stream, new_handle, opened_device_id) = open_stream(
-            &self.device_manager,
-            device_id.as_deref()
-        )?;
+        let opened = open_stream(&self.device_manager, device_id.as_deref())?;
 
         // Re-resample cached original samples to the new device's rate so
-        // in-flight soundpacks keep playing correctly without a reload.
-        let new_rate = self.device_manager.get_current_output_sample_rate();
-        if let Some((orig_samples, channels, orig_rate)) = &self.keyboard_samples_original {
-            self.keyboard_samples = Some(
-                resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
-            );
-        }
-        if let Some((orig_samples, channels, orig_rate)) = &self.mouse_samples_original {
-            self.mouse_samples = Some(
-                resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
-            );
+        // in-flight soundpacks keep playing correctly without a reload. This
+        // runs on the thread that plays keystrokes, so it is skipped when the
+        // rate did not change.
+        let new_rate = opened.sample_rate;
+        if rate_changed(self.device_rate, new_rate) {
+            if let Some((orig_samples, channels, orig_rate)) = &self.keyboard_samples_original {
+                self.keyboard_samples = Some(
+                    resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
+                );
+            }
+            if let Some((orig_samples, channels, orig_rate)) = &self.mouse_samples_original {
+                self.mouse_samples = Some(
+                    resample_if_needed(orig_samples, *channels, *orig_rate, new_rate)
+                );
+            }
         }
 
         // Drop old voices/stream only after the new one is confirmed open,
         // so a failed switch leaves the previous device still playing.
         self.key_sinks.clear();
         self.mouse_sinks.clear();
-        self.stream = new_stream;
-        self.stream_handle = new_handle;
+        self.stream = opened.stream;
+        self.stream_handle = opened.handle;
         self.device_rate = new_rate;
-        self.current_device_id = opened_device_id.clone().or(device_id);
+        self.current_device_id = opened.device_id.or(device_id);
 
         let label = self.current_device_id.clone().unwrap_or_else(|| "System Default".to_string());
         Ok(label)
@@ -707,12 +740,15 @@ fn handle_command(state: &mut EngineState, event_tx: &Sender<UiEvent>, command: 
             );
             let _ = event_tx.send(UiEvent::DeviceSwitched(result));
         }
-        AudioCommand::OutputDevicesChanged(changes) => {
+        AudioCommand::OutputDevicesChanged { changes, reply } => {
             if !changes.needs_reopen(state.current_device_id.as_deref()) {
+                let _ = reply.send(true);
                 return;
             }
             let device_id = state.current_device_id.clone();
-            match state.switch_device(device_id.clone()) {
+            let result = state.switch_device(device_id.clone());
+            let _ = reply.send(result.is_ok());
+            match result {
                 Ok(label) => {
                     crate::always_print!(
                         "🔊 [AudioEngine] Reopened output after an audio-device change: {}",
@@ -930,6 +966,25 @@ mod tests {
         assert!(runtime_source().contains("fn switch_device"));
         assert!(runtime_source().contains("UiEvent::DeviceSwitched"));
         assert!(runtime_source().contains("AudioCommand::OutputDevicesChanged"));
+    }
+
+    #[test]
+    fn a_reopen_at_the_same_rate_skips_the_resample() {
+        // Resampling a whole pack runs on the thread that plays keystrokes;
+        // reopening the same device after a resume must not pay for it.
+        assert!(!rate_changed(Some(48_000), Some(48_000)));
+        assert!(!rate_changed(None, None));
+        assert!(rate_changed(Some(48_000), Some(44_100)));
+        assert!(rate_changed(None, Some(48_000)));
+        assert!(rate_changed(Some(48_000), None));
+    }
+
+    #[test]
+    fn a_switch_reads_the_rate_from_the_device_it_opened() {
+        // Asking for the rate separately walked the device list a second time,
+        // and from the config rather than the device actually opened.
+        assert!(!runtime_source().contains("get_current_output_sample_rate"));
+        assert!(runtime_source().contains("rate_changed(self.device_rate, new_rate)"));
     }
 
     fn headphones_id() -> String {
