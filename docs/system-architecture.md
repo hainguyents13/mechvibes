@@ -136,6 +136,8 @@ The automatic device-presence polling (1-second timer checking `has_output_devic
 - Config keeps the selection; user manually reselects in Settings or restarts.
 - On Windows, `libs/audio_device_notifications.rs` listens for Core Audio endpoint notifications (MTA thread, render endpoints only, by the `{0.0.0.` ID prefix) and the resume power broadcast (hidden window). It collapses each burst into one `AudioCommand::OutputDevicesChanged`. The engine reopens its output only after a resume, when the console-role default changes while on System Default, or when the chosen device becomes active or goes away (matched by friendly name). So plugging the chosen device back in restores sound without polling.
 - Mood (`state/ambiance.rs`) is reopened only when the key-sound reopen succeeded, and in that path it never falls back to the default device.
+- The engine answers each `OutputDevicesChanged` with whether the reopen worked. After a resume or a new default, a failed reopen is retried by the notification worker (0.5, 1, 2, 4, 8 s), since the endpoint may not be ready yet and no later event would follow. The engine thread never sleeps for it.
+- A reopen reads the sample rate from the device it just opened and skips re-resampling the packs when the rate is unchanged.
 - Manual switching via `AudioCommand::SwitchDevice` is unaffected.
 - At startup, the saved device selection is attempted; if unavailable, falls back to system default (no startup-only fallback applies at runtime).
 
