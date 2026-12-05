@@ -42,6 +42,12 @@ pub fn app() -> Element {
     });
     use_context_provider(|| global_config);
 
+    // The language the window is drawn in, derived once per config change.
+    // Translated components read this memo instead of the config, so a write
+    // that leaves the language alone re-renders none of them.
+    let language = use_memo(move || crate::i18n::resolve(global_config.read().language));
+    use_context_provider(|| language);
+
     // The saved themes, mirrored the same way: the store owns the list and
     // the poll loop below shows it again whenever it changes.
     let saved_themes = use_signal(crate::state::saved_themes::current);

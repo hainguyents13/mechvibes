@@ -192,13 +192,16 @@ pub async fn offer_to_trash_mechvibesdx_app() {
         crate::always_eprint!("⚠️  Could not record the MechvibesDX cleanup question: {}", e);
     }
 
+    // The question is asked once, at first start, outside any component, so the
+    // catalog comes from the saved language rather than from `use_strings`.
+    let language = crate::i18n::resolve(crate::state::config_writer::current().language);
+    let strings = language.strings();
+
     let answer = rfd::AsyncMessageDialog
         ::new()
         .set_level(rfd::MessageLevel::Info)
         .set_title("Mechvibes")
-        .set_description(
-            "MechvibesDX is now Mechvibes, and the old MechvibesDX app is still in your Applications folder.\n\nMove it to the Trash? Your settings and sound packs stay."
-        )
+        .set_description(strings.common.mechvibesdx_cleanup_question)
         .set_buttons(rfd::MessageButtons::YesNo)
         .show().await;
     if answer != rfd::MessageDialogResult::Yes {
@@ -212,9 +215,7 @@ pub async fn offer_to_trash_mechvibesdx_app() {
                 ::new()
                 .set_level(rfd::MessageLevel::Warning)
                 .set_title("Mechvibes")
-                .set_description(
-                    "Mechvibes could not move the old app. You can drag MechvibesDX from your Applications folder to the Trash."
-                )
+                .set_description(strings.common.mechvibesdx_cleanup_failed)
                 .set_buttons(rfd::MessageButtons::Ok)
                 .show().await;
             return;
