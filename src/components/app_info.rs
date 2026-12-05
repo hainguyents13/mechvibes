@@ -21,7 +21,7 @@ fn open_app_directory() -> Result<(), String> {
 
 #[component]
 pub fn AppInfoDisplay() -> Element {
-    // Read at render time, never inside a memo: the config signal this reads is
+    // Read at render time, never inside a memo: the language memo this reads is
     // what re-renders the panel when the language changes.
     let strings = crate::i18n::use_strings();
 

@@ -6,7 +6,7 @@ use lucide_dioxus::{ House, Music, Palette, Settings, CloudSunRain };
 pub fn Dock() -> Element {
     let route = use_route::<crate::libs::routes::Route>();
     let (config, _) = crate::utils::config::use_config();
-    // Reads the config signal, so choosing a language in Settings re-renders
+    // Reads the language memo, so choosing a language in Settings re-renders
     // this dock with the new labels - that is the on-screen proof the strings
     // are reactive. Not memoized: a `use_memo` would freeze the first language.
     let strings = crate::i18n::use_strings();

@@ -15,7 +15,7 @@ use lucide_dioxus::Palette;
 
 #[component]
 pub fn CustomizePage() -> Element {
-    // Reads the config signal, so choosing a language re-renders the page.
+    // Reads the language memo, so choosing a language re-renders the page.
     let strings = use_strings();
 
     rsx! {

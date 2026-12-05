@@ -100,7 +100,7 @@ fn update_failure_text(strings: &HomeStrings, reason: &str) -> String {
 pub fn UpdateInstallButton(info: UpdateInfo) -> Element {
     let window = use_window();
 
-    // Read at render time, never inside a memo: the config signal this reads is
+    // Read at render time, never inside a memo: the language memo this reads is
     // what re-renders the button when the language changes. There is no memo in
     // this component - the stage is a signal holding updater state, not text.
     let strings = crate::i18n::use_strings();

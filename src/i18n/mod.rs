@@ -132,33 +132,35 @@ pub fn system_language() -> Language {
 
 /// The language the UI is being drawn in.
 ///
-/// Reads the config signal through [`crate::utils::config::use_config`], so a
+/// Reads the language memo the shell provides (see `libs/ui.rs`), so a
 /// component that calls this is subscribed to the language and re-renders when
-/// the choice changes. That read is the whole reactivity story: there is no
-/// global language variable, and nothing has to be invalidated by hand.
+/// the choice changes, and only then: a config write that leaves the language
+/// alone re-renders nothing. That read is the whole reactivity story: there is
+/// no global language variable, and nothing has to be invalidated by hand.
 ///
 /// **Do not memoize a translated value.** A `use_memo` recomputes only when a
 /// signal read *inside* its closure changes; a value captured from here would
 /// keep the first language until the component unmounted.
 pub fn use_language() -> Language {
-    use dioxus::prelude::ReadableExt;
+    use dioxus::prelude::{try_consume_context, Memo, ReadableExt, Signal};
 
-    // The shell derives the language once per config change and provides it as
-    // a memo (see `libs/ui.rs`), so a translated component re-renders only when
-    // the language itself changes, not on every write to the config. Reading
-    // the memo cannot clone the config, which `config()` did on every render.
-    let (config, _) = crate::utils::config::use_config();
-    match dioxus::prelude::try_consume_context::<dioxus::prelude::Memo<Language>>() {
-        Some(language) => language(),
-        // Outside the shell: a test or a preview renders the component alone.
-        None => resolve(config.read().language),
+    // Only the language memo is looked up on the normal path: nothing touches
+    // the config, so nothing is cloned or allocated per render.
+    if let Some(language) = try_consume_context::<Memo<Language>>() {
+        return language();
+    }
+    // Outside the shell: a test or a preview renders the component alone, with
+    // a config signal or with nothing at all.
+    match try_consume_context::<Signal<crate::state::config::AppConfig>>() {
+        Some(config) => resolve(config.read().language),
+        None => system_language(),
     }
 }
 
 /// The catalog for the language the UI is being drawn in.
 ///
 /// Hands out a `&'static Strings`, so nothing is allocated per render, and reads
-/// the config signal on the way in, so the calling component re-renders on a
+/// the language memo on the way in, so the calling component re-renders on a
 /// language change. See [`use_language`] for why this must not be wrapped in a
 /// `use_memo`.
 pub fn use_strings() -> &'static Strings {

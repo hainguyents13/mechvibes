@@ -45,7 +45,7 @@ pub fn Soundpacks() -> Element {
     // Get access to audio context for reloading soundpacks
     let audio_ctx: Arc<crate::libs::audio::AudioContext> = use_context();
 
-    // Reads the config signal, so choosing a language in Settings re-renders this
+    // Reads the language memo, so choosing a language in Settings re-renders this
     // page with the new text. Not memoized: a memo would keep the first language.
     let strings = crate::i18n::use_strings();
 
