@@ -90,8 +90,6 @@ pub fn v1_backup_path(config_path: &Path) -> PathBuf {
 /// The file a V1 "multi" pack's sounds are joined into.
 const CONCATENATED_AUDIO: &str = "concatenated_audio.wav";
 
-
-
 /// Converts a keyboard pack again from the V1 config kept next to it, when an
 /// older conversion wrote its config. Returns whether it did.
 ///
