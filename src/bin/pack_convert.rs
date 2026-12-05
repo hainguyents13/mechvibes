@@ -149,27 +149,21 @@ fn convert(
         _ => return Err(format!("not a convertible sound pack: {}", validation.message)),
     };
 
-    // V1 configs have no author, so the converter leaves it out and the app's
-    // validator then calls the result incomplete. The caller supplies it here.
+    // V1 configs have no author, so `--author` fills the field in when it is
+    // missing and never overwrites a name the pack already carries.
     if let Some(author) = author {
         let mut config = read_json(config_path)?;
-        if config.get("author").is_none() {
+        let current = config.get("author").and_then(Value::as_str).map(str::to_owned);
+        if current.is_none() {
             config["author"] = Value::String(author.to_string());
             let text = serde_json::to_string_pretty(&config).map_err(|e| format!("cannot serialise config.json: {}", e))?;
             fs::write(config_path, text).map_err(|e| format!("cannot write config.json: {}", e))?;
         }
     }
 
-    // Never emit a pack the app itself would refuse to load. A missing author is
-    // the one tolerated gap: the importer writes it when it publishes the pack.
+    // Never emit a pack the app itself would refuse to load.
     let revalidation = validate_soundpack_config(config_str);
-    let only_author_missing = matches!(
-        &revalidation.status,
-        SoundpackValidationStatus::MissingRequiredFields(fields) if fields.as_slice() == ["author"]
-    );
-    if only_author_missing {
-        eprintln!("pack-convert: warning: output has no author; pass --author to set one");
-    } else if revalidation.status != SoundpackValidationStatus::Valid {
+    if revalidation.status != SoundpackValidationStatus::Valid {
         return Err(format!("converted pack failed validation: {}", revalidation.message));
     }
 

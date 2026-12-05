@@ -90,6 +90,8 @@ pub fn v1_backup_path(config_path: &Path) -> PathBuf {
 /// The file a V1 "multi" pack's sounds are joined into.
 const CONCATENATED_AUDIO: &str = "concatenated_audio.wav";
 
+
+
 /// Converts a keyboard pack again from the V1 config kept next to it, when an
 /// older conversion wrote its config. Returns whether it did.
 ///
@@ -203,6 +205,9 @@ pub fn convert_v1_to_v2(
         converted_config.insert("description".to_string(), description.clone());
     }
 
+    // V1 configs never carried an author and the format does not ask for one,
+    // so the field travels only when the input has it. Writing a stand-in name
+    // here would save an English word into the user's config.json.
     if let Some(author) = config.get("author") {
         converted_config.insert("author".to_string(), author.clone());
     }
@@ -1289,6 +1294,57 @@ mod tests {
 
         assert_eq!(definitions["KeyA"]["timing"], serde_json::json!([[100.0, 180.0]]));
         assert_eq!(definitions["KeyB"]["timing"], serde_json::json!([[300.0, 360.0]]));
+    }
+
+    /// V1 configs never carried an author, and the format does not require one,
+    /// so a converted pack leaves the field out and still validates as Valid.
+    /// The missing author is what used to make every converted pack fail.
+    #[test]
+    fn a_converted_pack_without_an_author_still_validates_as_valid() {
+        let dir = temp_dir("v1-no-author");
+        let config_path = dir.join("config.json");
+        write_tone_wav(&dir.join("sound.wav"), 44100, 2, 1000);
+
+        std::fs
+            ::write(
+                &config_path,
+                r#"{
+  "id": "thocky",
+  "name": "Lewis Toh Thocky (by z6)",
+  "key_define_type": "single",
+  "includes_numpad": false,
+  "sound": "sound.wav",
+  "defines": { "30": [100, 80] }
+}"#
+            )
+            .expect("write v1 config");
+
+        super::convert_v1_to_v2(
+            config_path.to_str().unwrap(),
+            config_path.to_str().unwrap(),
+            Some(dir.to_str().unwrap()),
+            false
+        ).expect("conversion must succeed");
+
+        let converted: serde_json::Value = serde_json
+            ::from_str(&std::fs::read_to_string(&config_path).expect("read converted"))
+            .expect("converted config must be valid JSON");
+
+        assert_eq!(
+            converted.get("author"),
+            None,
+            "a converted pack must not invent an author"
+        );
+
+        let validation = crate::utils::soundpack_validator::validate_soundpack_config(
+            config_path.to_str().unwrap()
+        );
+        assert_eq!(
+            validation.status,
+            crate::utils::soundpack_validator::SoundpackValidationStatus::Valid,
+            "a converted pack without an author must validate as Valid: {}",
+            validation.message
+        );
     }
 
     /// Every key Mechvibes 2 knew, by the code it recorded in V1 packs (its
