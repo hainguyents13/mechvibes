@@ -53,7 +53,7 @@ fn flag_for(language: Language) -> Asset {
 pub fn SettingsPage() -> Element {
     // Use shared config hook
     let (config, update_config) = use_config();
-    // `use_strings` reads the config signal, so choosing a language re-renders
+    // `use_strings` reads the language memo, so choosing a language re-renders
     // the page with the new copy. Never inside a `use_memo`: the memo would keep
     // the first language until the component unmounted.
     let strings = use_strings();

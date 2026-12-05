@@ -19,7 +19,7 @@ pub fn FillField(
     field: String,
 ) -> Element {
     let choice = |active: bool| if active { "btn btn-sm join-item btn-active" } else { "btn btn-sm join-item" };
-    // Read at render time, never inside a memo: the config signal this reads is
+    // Read at render time, never inside a memo: the language memo this reads is
     // what re-renders the field when the language changes.
     let strings = crate::i18n::use_strings();
 

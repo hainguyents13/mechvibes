@@ -111,7 +111,7 @@ fn SoundSelectionPanel(
     // state, so a newer move on any slider supersedes an older pending save.
     let save_counter = use_hook(|| Arc::new(AtomicU64::new(0)));
 
-    // Reads the config signal, so choosing a language re-renders the mixer with
+    // Reads the language memo, so choosing a language re-renders the mixer with
     // the new text. Not memoized: a memo would keep the first language.
     let strings = use_strings();
 
@@ -411,7 +411,7 @@ pub fn MoodPage() -> Element {
     // Use global state instead of local signal
     let mut ambiance_player = use_signal(|| AmbiancePlayerState::new());
 
-    // Reads the config signal, so choosing a language re-renders the page with
+    // Reads the language memo, so choosing a language re-renders the page with
     // the new text. Not memoized: a memo would keep the first language.
     let strings = use_strings();
 

@@ -16,7 +16,7 @@ pub fn HomePage(audio_ctx: Arc<AudioContext>) -> Element {
     // Use shared config hook
     let (config, update_config) = use_config();
 
-    // Read at render time, never inside a memo: the config signal this reads is
+    // Read at render time, never inside a memo: the language memo this reads is
     // what re-renders the page when the language changes. The one memo below
     // holds `enable_sound`, a bool, so there is no translated value to go stale
     // in it.

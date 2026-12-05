@@ -11,7 +11,7 @@ pub fn TitleBar() -> Element {
     let window = use_window();
     let window_drag = window.clone();
     let update_info = use_update_info();
-    // Read at render time, never inside a memo: the config signal this reads is
+    // Read at render time, never inside a memo: the language memo this reads is
     // what re-renders the bar when the language changes.
     let strings = crate::i18n::use_strings();
 
