@@ -30,14 +30,14 @@ fn version_means_installed<E>(version: Result<String, E>) -> bool {
 pub fn explain_missing_runtime() {
     crate::always_eprint!("❌ Microsoft Edge WebView2 Runtime is not installed, cannot open the window");
 
-    let title = to_wide(crate::utils::constants::APP_NAME);
-    let text = to_wide(
-        &format!(
-            "{app} needs Microsoft Edge WebView2 Runtime to show its window, and it is not installed on this PC.\n\n\
-             Download it from Microsoft now? When it is installed, open {app} again.",
-            app = crate::utils::constants::APP_NAME
-        )
-    );
+    // Shown before the window and outside any component, so the catalog comes
+    // from the saved language rather than from `use_strings`. Only this path
+    // reads the config this early; a normal start first reads it in `main`,
+    // after this check.
+    let app = crate::utils::constants::APP_NAME;
+    let strings = crate::i18n::resolve(crate::state::config_writer::current().language).strings();
+    let title = to_wide(app);
+    let text = to_wide(&crate::i18n::fill(strings.common.webview2_missing_question, &[&app, &app]));
 
     // Topmost: started at sign-in, Windows may refuse to bring a new window
     // forward, and the dialog would sit behind everything else.
