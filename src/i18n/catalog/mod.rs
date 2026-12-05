@@ -27,6 +27,11 @@
 /// added to the list without a column is a macro arity error, and a key present
 /// in the struct but absent from a `const` cannot happen by construction.
 ///
+/// **A key only one platform reads** carries an attribute on its line, such as
+/// `#[cfg_attr(not(target_os = "macos"), allow(dead_code))]`, so the other
+/// platforms do not report it as unused. The attribute goes on the struct field
+/// only; every language still fills it.
+///
 /// **Count-dependent text uses two keys with the `_one` / `_other` suffix**, and
 /// call sites go through [`crate::i18n::plural`]. Two keys rather than a tuple
 /// keeps this list flat, and the call site names both, so neither can be
@@ -41,12 +46,12 @@ macro_rules! zone {
     (
         $( #[$meta:meta] )*
         $ty:ident {
-            $( $key:ident : $en:literal , $zh:literal , $es:literal ),* $(,)?
+            $( $( #[$key_meta:meta] )* $key:ident : $en:literal , $zh:literal , $es:literal ),* $(,)?
         }
     ) => {
         $( #[$meta] )*
         pub struct $ty {
-            $( pub $key: &'static str, )*
+            $( $( #[$key_meta] )* pub $key: &'static str, )*
         }
 
         pub(crate) const EN: $ty = $ty { $( $key: $en, )* };
