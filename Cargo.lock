@@ -3710,7 +3710,7 @@ dependencies = [
 
 [[package]]
 name = "mechvibes"
-version = "3.5.11"
+version = "3.5.12"
 dependencies = [
  "base64",
  "bincode",
