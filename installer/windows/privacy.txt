@@ -1,0 +1,26 @@
+PRIVACY
+
+Each time Mechvibes starts, it sends one anonymous message to mechvibes.com
+with your operating system and its version, the Mechvibes version and your
+system language. It sends no ID, no keystrokes, no sound pack names and no file
+paths. The site only adds it to a daily count.
+
+To turn this off, untick "Share anonymous usage stats" below. You can change it
+later in Settings > Privacy.
+
+Mechvibes checks GitHub for a new version when it starts and once a day. Sound
+packs and themes are downloaded from mechvibes.com only when you ask for them.
+The keys you press are never stored or sent anywhere.
+
+Full privacy policy: https://mechvibes.com/privacy
+
+
+WHAT SETUP CHANGES ON YOUR PC
+
+- Opens mechvibes:// links from the sound pack library in Mechvibes.
+- Opens .mvtheme theme files in Mechvibes.
+- Installs Microsoft Edge WebView2 Runtime from Microsoft if your PC does not
+  have it. Mechvibes needs it to draw its window.
+- Starts Mechvibes with Windows, only if you tick that option.
+
+Uninstalling Mechvibes in Windows Settings > Apps removes all of this.

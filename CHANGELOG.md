@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- **New Mood sounds.** All 10 ambient sounds are new recordings, free for anyone to use (CC0, from Freesound). Some of the old ones came from a sound site whose terms do not allow them in an app like this. Each new sound plays at the loudness of the one it replaces, so the volumes you set stay right, and loops without a gap. The authors are credited in `assets/sounds/CREDITS.md`.
+- **Windows: the installer says what Mechvibes sends, and lets you turn it off.** Before installing, it shows what the anonymous launch ping contains and what Setup changes on your PC, with a "Share anonymous usage stats" checkbox. Your answer becomes the setting in Settings > Privacy. Silent installs and auto-updates keep the setting you have.
+- **The built-in sound packs are licensed under CC BY 4.0.** Use the keyboard and mouse sounds anywhere, commercially too, with the credit "Keyboard sounds from Mechvibes (https://mechvibes.com)". `CREDITS.md` lists every file that ships with the app and its license.
+
+### Fixed
+
+- **Settings > Privacy says everything the launch ping sends.** It said only the OS and app version; the ping also carries the OS version and your system language.
+
 ## [3.5.12] - 2026-12-06
 
 ### Added

@@ -152,7 +152,7 @@ Mechvibes sends one anonymous ping per launch to track rough usage.
 - File paths or personal data
 - IP-derived identity or persistent identifiers
 
-The ping goes to [mechvibes.com](https://mechvibes.com), which only adds it to a daily count by OS, app version, language and country (worked out from your connection and not stored). Your IP address is not kept. **Opt out** anytime in Settings > Privacy > "Share anonymous usage stats".
+The ping goes to [mechvibes.com](https://mechvibes.com), which only adds it to a daily count by OS, app version, language and country (worked out from your connection and not stored). Your IP address is not kept. **Opt out** anytime in Settings > Privacy > "Share anonymous usage stats". On Windows the installer shows this before it installs anything, with the same checkbox, so you can turn it off before the first start.
 
 Mechvibes also checks GitHub for a new version once a day. That check sends nothing about you.
 
@@ -290,4 +290,6 @@ Mechvibes 3 replaces the original Electron app, Mechvibes 2, which now lives in 
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+The code is under the MIT License. See [LICENSE](LICENSE) for details.
+
+The built-in sound packs are under [CC BY 4.0](soundpacks/LICENSE): use them anywhere, commercially too, with the credit "Keyboard sounds from Mechvibes (https://mechvibes.com)". The Mood sounds are CC0 recordings from Freesound, and the Lato font is under the SIL Open Font License. [CREDITS.md](CREDITS.md) lists every file that ships with the app and its license.
