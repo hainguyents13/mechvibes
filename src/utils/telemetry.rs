@@ -176,6 +176,39 @@ fn send_blocking(url: &str, launch: &Launch) -> Result<u16, String> {
     Ok(response.status().as_u16())
 }
 
+/// Where the Windows installer leaves the answer to its "Share anonymous
+/// usage stats" checkbox: `HKCU\Software\Mechvibes`, DWORD `TelemetryChoice`,
+/// 1 for on and 0 for off. Only an install the user clicked through writes it;
+/// a silent install (auto-update, winget) leaves the setting alone.
+#[cfg(target_os = "windows")]
+const INSTALLER_CHOICE_KEY: &str = "Software\\Mechvibes";
+#[cfg(target_os = "windows")]
+const INSTALLER_CHOICE_VALUE: &str = "TelemetryChoice";
+
+/// Reads and removes the choice the installer recorded, if there is one.
+///
+/// The value is taken once, so a later change in Settings > Privacy is never
+/// overruled on the next start. If it cannot be removed, the choice is not
+/// used either: applying it on every start would undo the user's own setting.
+#[cfg(target_os = "windows")]
+pub fn take_installer_choice() -> Option<bool> {
+    use winreg::RegKey;
+    use winreg::enums::{ HKEY_CURRENT_USER, KEY_READ, KEY_WRITE };
+
+    let key = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey_with_flags(INSTALLER_CHOICE_KEY, KEY_READ | KEY_WRITE)
+        .ok()?;
+    let choice: u32 = key.get_value(INSTALLER_CHOICE_VALUE).ok()?;
+    key.delete_value(INSTALLER_CHOICE_VALUE).ok()?;
+    Some(choice != 0)
+}
+
+/// Only the Windows installer asks; elsewhere there is nothing to take.
+#[cfg(not(target_os = "windows"))]
+pub fn take_installer_choice() -> Option<bool> {
+    None
+}
+
 /// Reports a single app launch, if telemetry is enabled. Returns
 /// immediately: the caller's thread does no config read, no DNS, and no I/O.
 ///

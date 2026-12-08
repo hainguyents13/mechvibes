@@ -16,6 +16,12 @@
 #define MyAppURL "https://github.com/hainguyents13/mechvibes"
 #define MyAppExeName "mechvibes.exe"
 #define MyAppId "{{8B5F5E5E-5E5E-5E5E-5E5E-5E5E5E5E5E5E}"
+; Windows version resources take numbers only, so a "-beta" suffix is dropped.
+#if Pos("-", AppVersion) > 0
+  #define NumericVersion Copy(AppVersion, 1, Pos("-", AppVersion) - 1)
+#else
+  #define NumericVersion AppVersion
+#endif
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
@@ -36,6 +42,16 @@ DefaultGroupName={#MyAppName}
 UsePreviousGroup=no
 AllowNoIcons=yes
 LicenseFile=..\..\LICENSE
+; What the app sends and what Setup changes, with the opt-out checkbox for the
+; launch ping added to this page in InitializeWizard.
+InfoBeforeFile=privacy.txt
+; Product name and version on Setup itself, which code signing checks.
+VersionInfoProductName={#MyAppName}
+VersionInfoVersion={#NumericVersion}
+VersionInfoProductVersion={#NumericVersion}
+VersionInfoProductTextVersion={#MyAppVersion}
+VersionInfoCompany={#MyAppPublisher}
+VersionInfoDescription={#MyAppName} Setup
 ; OutputBaseFilename MUST contain "x64" and end in ".exe" to match the
 ; in-app auto-updater's asset filter (src/utils/auto_updater.rs).
 OutputDir=..\..\dist
@@ -116,6 +132,9 @@ Root: HKA; Subkey: "Software\Classes\Mechvibes.Theme"; ValueType: string; ValueN
 Root: HKA; Subkey: "Software\Classes\Mechvibes.Theme\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"",-2"
 Root: HKA; Subkey: "Software\Classes\Mechvibes.Theme\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\SupportedTypes"; ValueType: string; ValueName: ".mvtheme"; ValueData: ""; Flags: uninsdeletekey
+; The answer to "Share anonymous usage stats", written in CurStepChanged and
+; taken by the app on its next start. Removed on uninstall if it is still there.
+Root: HKCU; Subkey: "Software\Mechvibes"; ValueType: none; ValueName: "TelemetryChoice"; Flags: deletevalue uninsdeletevalue uninsdeletekeyifempty
 
 [Run]
 ; Interactive installs: the usual "run it now" checkbox on the last page.
@@ -311,6 +330,56 @@ begin
   end;
 end;
 
+// The opt-out for the anonymous launch ping, under the privacy text on the
+// "Information" page. Ticked unless the app is already set not to send it, so
+// a reinstall shows the setting the user has now.
+var
+  TelemetryCheckBox: TNewCheckBox;
+
+function TelemetryIsOffInApp(): Boolean;
+var
+  Config: AnsiString;
+  Text: String;
+begin
+  Result := False;
+  if LoadStringFromFile(ExpandConstant('{userappdata}\Mechvibes\data\config.json'), Config) then
+  begin
+    Text := String(Config);
+    StringChangeEx(Text, ' ', '', True);
+    Result := Pos('"enable_telemetry":false', Text) > 0;
+  end;
+end;
+
+procedure InitializeWizard();
+var
+  Page: TNewNotebookPage;
+  Memo: TRichEditViewer;
+begin
+  Page := WizardForm.InfoBeforePage;
+  Memo := WizardForm.InfoBeforeMemo;
+  TelemetryCheckBox := TNewCheckBox.Create(WizardForm);
+  TelemetryCheckBox.Parent := Page;
+  TelemetryCheckBox.Caption := 'Share anonymous usage stats (OS, app version and language, once per start)';
+  TelemetryCheckBox.Left := Memo.Left;
+  TelemetryCheckBox.Width := Memo.Width;
+  TelemetryCheckBox.Height := ScaleY(17);
+  Memo.Height := Memo.Height - TelemetryCheckBox.Height - ScaleY(8);
+  TelemetryCheckBox.Top := Memo.Top + Memo.Height + ScaleY(8);
+  TelemetryCheckBox.Checked := not TelemetryIsOffInApp();
+end;
+
+// Only an install someone clicked through records an answer. A silent install
+// (auto-update, winget) shows no page, so it leaves the app's setting as it is.
+procedure SaveTelemetryChoice();
+begin
+  if WizardSilent then
+    Exit;
+  if TelemetryCheckBox.Checked then
+    RegWriteDWordValue(HKCU, 'Software\Mechvibes', 'TelemetryChoice', 1)
+  else
+    RegWriteDWordValue(HKCU, 'Software\Mechvibes', 'TelemetryChoice', 0);
+end;
+
 procedure RefreshIconCache();
 var
   ResultCode: Integer;
@@ -328,6 +397,8 @@ begin
 
   if CurStep = ssPostInstall then
   begin
+    SaveTelemetryChoice();
+
     // Create custom soundpacks directory in AppData
     CreateDir(ExpandConstant('{userappdata}\Mechvibes\soundpacks\keyboard'));
     CreateDir(ExpandConstant('{userappdata}\Mechvibes\soundpacks\mouse'));

@@ -286,6 +286,14 @@ fn main() {
     // engine and the input worker start and never touches either. The input
     // worker process returned long before this line, and so did a duplicate
     // instance, so neither is ever counted as a launch.
+    // The Windows installer asks about this ping and leaves the answer for
+    // the first start after it. Applied before the ping, so "off" there means
+    // not even this launch is counted.
+    if let Some(enabled) = utils::telemetry::take_installer_choice() {
+        state::config_writer::apply(|config| {
+            config.enable_telemetry = enabled;
+        });
+    }
     utils::telemetry::report_app_started(state::config_writer::current().enable_telemetry);
 
     // Initialize ambiance player

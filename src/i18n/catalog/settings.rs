@@ -80,7 +80,7 @@ zone! {
 
         // ----- Privacy -----
         telemetry_title: "Share anonymous usage stats", "共享匿名使用统计", "Compartir estadísticas de uso anónimas",
-        telemetry_description: "Sends one anonymous ping when the app starts, containing only your OS and app version. Never your keystrokes or any personal data.", "应用启动时发送一次匿名 ping，仅包含你的操作系统和应用版本。绝不包含你的按键或个人数据。", "Envía un ping anónimo al iniciar la app, solo con tu sistema operativo y la versión de la app. Nunca tus pulsaciones ni datos personales.",
+        telemetry_description: "Sends one anonymous ping when the app starts, with your OS and its version, the app version and your system language. Never your keystrokes or any personal data.", "应用启动时发送一次匿名 ping，仅包含你的操作系统及其版本、应用版本和系统语言。绝不包含你的按键或个人数据。", "Envía un ping anónimo al iniciar la app, solo con tu sistema operativo y su versión, la versión de la app y el idioma del sistema. Nunca tus pulsaciones ni datos personales.",
 
         // ----- Danger zone -----
         danger_zone_body: "Reset all settings to their default values. This action cannot be undone.", "将所有设置恢复为默认值。此操作无法撤销。", "Restablece todos los ajustes a sus valores predeterminados. Esta acción no se puede deshacer.",
@@ -185,7 +185,7 @@ mod tests {
             (
                 "telemetry_description",
                 EN.telemetry_description,
-                "Sends one anonymous ping when the app starts, containing only your OS and app version. Never your keystrokes or any personal data.",
+                "Sends one anonymous ping when the app starts, with your OS and its version, the app version and your system language. Never your keystrokes or any personal data.",
             ),
             (
                 "danger_zone_body",
