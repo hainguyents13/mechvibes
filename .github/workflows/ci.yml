@@ -28,12 +28,26 @@ name: CI
 # nothing is rebuilt.
 #
 # Feature branches without a PR are not built.
+#
+# Windows code signing (SignPath): for a tagged commit, `sign-windows` sends the
+# mechvibes.exe built by the Windows leg to SignPath, packages the installer
+# from the signed exe (no recompiling), and sends the installer to be signed
+# too. Inno Setup installers cannot be signed from the inside, hence two
+# requests. Each may wait for manual approval on SignPath. The job is skipped,
+# not failed, when the SIGNPATH_API_TOKEN secret is absent (forks, or before
+# it is added). SIGNPATH_SIGNING_POLICY below picks the certificate; only
+# `release-signing` makes the release ship the signed installer.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Also sign the Windows build without a release tag (a test run; nothing is published)
+        type: boolean
+        default: false
 
 # A pull request cancels its own superseded runs. Everything else gets one group
 # per commit and is never cancelled: a push that cancelled the previous commit's
@@ -51,6 +65,13 @@ env:
   CARGO_TERM_COLOR: always
   # Incremental builds only bloat the cache on a runner that is thrown away.
   CARGO_INCREMENTAL: 0
+  # The SignPath signing policy, and so the certificate, for Windows builds.
+  # `test-signing` uses SignPath's test certificate, which Windows does not
+  # trust: the signed installer is kept as a run artifact to check the flow,
+  # and the release still ships the unsigned installer, as before. Switch to
+  # `release-signing` once the production certificate is issued: the release
+  # then ships the signed installer and fails rather than ship an unsigned one.
+  SIGNPATH_SIGNING_POLICY: test-signing
 
 jobs:
   # Every platform, every run. Each leg is a thin wrapper around the same script
@@ -134,7 +155,7 @@ jobs:
       # save would fill the repo's 10 GB cache quota with throwaway caches and
       # evict the real one.
       - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
@@ -146,7 +167,7 @@ jobs:
       # build-linux-appimage.sh builds the .deb through this.
       - name: Install cargo-deb
         if: runner.os == 'Linux'
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
         with:
           tool: cargo-deb
 
@@ -196,6 +217,16 @@ jobs:
           path: ${{ matrix.paths }}
           if-no-files-found: error
 
+      # The bare binary, for `sign-windows`: SignPath signs it, then the
+      # installer is packaged around the signed copy.
+      - name: Upload unsigned exe for signing
+        if: github.event_name != 'pull_request' && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe-unsigned
+          path: target/release/mechvibes.exe
+          if-no-files-found: error
+
   # Asks the remote whether a release tag points at this commit. Runs after the
   # builds on purpose: the tag may be pushed together with the commit or while
   # they are running, and looking only now means a tag that arrives mid-build is
@@ -209,6 +240,7 @@ jobs:
     outputs:
       tag: ${{ steps.find.outputs.tag }}
       version: ${{ steps.find.outputs.version }}
+      sign: ${{ steps.sign.outputs.sign }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -232,18 +264,154 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      # Decided here because a job's `if:` cannot read secrets. Signing runs for
+      # a release tag, or for a manual run asked to sign, and only when the
+      # SignPath token exists, so forks and repos without it skip it cleanly.
+      - name: Decide whether to sign the Windows build
+        id: sign
+        shell: bash
+        env:
+          HAS_SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+          WANTED: ${{ steps.find.outputs.tag != '' || (github.event_name == 'workflow_dispatch' && inputs.sign) }}
+        run: |
+          set -euo pipefail
+          sign=false
+          if [ "$WANTED" != true ]; then
+            echo "Not a release and no signing asked for: Windows signing skipped"
+          elif [ "$HAS_SIGNPATH_TOKEN" != true ]; then
+            echo "::notice::SIGNPATH_API_TOKEN is not set: Windows signing skipped"
+          else
+            sign=true
+            echo "Windows build will be signed with policy $SIGNPATH_SIGNING_POLICY"
+          fi
+          echo "sign=$sign" >> "$GITHUB_OUTPUT"
+
+  # Signs the Windows build on SignPath, twice: the exe, then the installer
+  # packaged from the signed exe. SignPath counts this job's code as part of the
+  # audited source, so it runs on a GitHub-hosted runner and every third-party
+  # action in it is pinned by commit.
+  #
+  # Each request can wait for a manual approval on SignPath, up to an hour. If
+  # one times out, approve it and re-run this job (then `Draft release`).
+  sign-windows:
+    name: Sign Windows build
+    needs: [build, tag]
+    if: needs.tag.outputs.sign == 'true'
+    runs-on: windows-latest
+    # Two approvals of up to an hour each, plus packaging.
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      # The SignPath action reads this run's details and artifacts.
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Download unsigned exe
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-exe-unsigned
+          path: unsigned
+
+      # SignPath takes a GitHub artifact of this run by its ID. The default ZIP
+      # with mechvibes.exe at its root is what the `app-exe` configuration
+      # expects.
+      - name: Upload exe for SignPath
+        id: upload-exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: signpath-exe-unsigned
+          path: unsigned/mechvibes.exe
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Sign exe
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: mechvibes
+          signing-policy-slug: ${{ env.SIGNPATH_SIGNING_POLICY }}
+          artifact-configuration-slug: app-exe
+          github-artifact-id: ${{ steps.upload-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          # Where the installer script picks the exe up.
+          output-artifact-directory: target/release
+
+      - name: Check exe signature
+        run: ./scripts/check-authenticode-signature.ps1 -Path target/release/mechvibes.exe -Policy $env:SIGNPATH_SIGNING_POLICY
+
+      # Inno Setup only: the exe must not be rebuilt or touched.
+      - name: Package installer from signed exe
+        run: ./scripts/build-windows-installer.ps1 -PackageOnly
+
+      - name: Upload installer for SignPath
+        id: upload-installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: signpath-installer-unsigned
+          path: dist/Mechvibes-*-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Sign installer
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: mechvibes
+          signing-policy-slug: ${{ env.SIGNPATH_SIGNING_POLICY }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      - name: Check installer signature
+        run: |
+          $installer = @(Get-ChildItem signed -Filter 'Mechvibes-*-Setup-x64.exe')
+          if ($installer.Count -ne 1) {
+            Write-Error "Expected one signed installer in signed/, found $($installer.Count)"
+            exit 1
+          }
+          ./scripts/check-authenticode-signature.ps1 -Path $installer[0].FullName -Policy $env:SIGNPATH_SIGNING_POLICY
+
+      # Used by `Draft release` under `release-signing`. Under `test-signing`
+      # it is only kept here, to inspect.
+      - name: Upload signed installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer-signed
+          path: signed/Mechvibes-*-Setup-x64.exe
+          if-no-files-found: error
+
   # Only for a tagged commit. A single job writes to GitHub Releases: letting
   # every build leg call action-gh-release against the same tag races, because
   # concurrent runs read the draft, append their own asset, and write back, so
   # the last writer can drop the others' files. One writer, no race.
   release:
     name: Draft release
-    needs: [build, tag]
+    needs: [build, tag, sign-windows]
     # Every platform must be built before anything is published: a release that
     # silently lacks one platform's asset is worse than one that does not go
-    # out. The implicit `success()` already requires `build` (every leg) and
-    # `tag` to have passed; this limits the job to tagged commits.
-    if: needs.tag.outputs.tag != ''
+    # out. So `build` (every leg) and `tag` must have passed, and the job is
+    # limited to tagged commits. `sign-windows` is waited for but may have been
+    # skipped or have failed: whether that blocks the release depends on the
+    # signing policy and is checked below, so a test-signing hiccup never holds
+    # up a release.
+    if: >-
+      !cancelled()
+      && needs.build.result == 'success'
+      && needs.tag.result == 'success'
+      && needs.tag.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       # The releases API only lists draft releases for a token that can write,
@@ -279,6 +447,29 @@ jobs:
         with:
           pattern: "*-release"
           path: artifacts
+
+      # Under `release-signing` the signed installer replaces the unsigned one,
+      # and a release without it does not go out. Under `test-signing` the
+      # unsigned installer ships as before: a test signature is not trusted by
+      # Windows, so it would only add a scarier warning for nothing.
+      - name: Require the signed Windows installer
+        if: env.SIGNPATH_SIGNING_POLICY == 'release-signing'
+        env:
+          SIGN_RESULT: ${{ needs.sign-windows.result }}
+        run: |
+          set -euo pipefail
+          if [ "$SIGN_RESULT" != success ]; then
+            echo "::error::Policy is release-signing but the Windows build was not signed (sign-windows: $SIGN_RESULT). Add the SIGNPATH_API_TOKEN secret, then re-run the failed jobs."
+            exit 1
+          fi
+          rm -rf artifacts/windows-release
+
+      - name: Download signed Windows installer
+        if: env.SIGNPATH_SIGNING_POLICY == 'release-signing'
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installer-signed
+          path: artifacts/windows-installer-signed
 
       - name: Collect release assets
         id: collect
@@ -371,7 +562,7 @@ jobs:
       # Release assets are only ever created here, from packages built by this
       # run and verified above. If this step fails nothing has been published.
       - name: Create draft release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           draft: true
           # The run was triggered by a branch push, so the action must be told
