@@ -32,21 +32,37 @@ fn tray_noun(strings: &'static crate::i18n::Strings) -> &'static str {
 
 // The flags shown next to each language's name.
 //
-// SVG artwork embedded as assets, like the fonts in `components/header.rs`, and
-// never emoji: Windows does not render a regional-indicator pair as a flag, so
-// an emoji flag degrades to the two letters, and the row stops showing the flag
-// the design asks for on the platform where most people run the app.
-const US_FLAG: Asset = asset!("/assets/flags/us.svg");
-const CN_FLAG: Asset = asset!("/assets/flags/cn.svg");
-const ES_FLAG: Asset = asset!("/assets/flags/es.svg");
+// SVG artwork, never emoji: Windows does not render a regional-indicator pair
+// as a flag, so an emoji flag degrades to the two letters, and the row stops
+// showing the flag the design asks for on the platform where most people run
+// the app.
+//
+// The SVGs are compiled into the binary and handed to the `img` as a data URI,
+// not through `asset!()`. Release builds are plain `cargo build` (see
+// `scripts/build-windows-installer.ps1`), and only `dx` fills in the path an
+// `asset!()` resolves to: without it the URL is manganis's placeholder text,
+// the webview gets a 404 and every flag shows as a broken image.
+const US_FLAG: &[u8] = include_bytes!("../../../assets/flags/us.svg");
+const CN_FLAG: &[u8] = include_bytes!("../../../assets/flags/cn.svg");
+const ES_FLAG: &[u8] = include_bytes!("../../../assets/flags/es.svg");
 
-/// The flag for `language`.
-fn flag_for(language: Language) -> Asset {
-    match language {
-        Language::En => US_FLAG,
-        Language::Zh => CN_FLAG,
-        Language::Es => ES_FLAG,
-    }
+/// The flag for `language`, as an `img` source.
+fn flag_for(language: Language) -> &'static str {
+    static URIS: std::sync::LazyLock<[String; 3]> = std::sync::LazyLock::new(|| {
+        [US_FLAG, CN_FLAG, ES_FLAG].map(svg_data_uri)
+    });
+    let index = match language {
+        Language::En => 0,
+        Language::Zh => 1,
+        Language::Es => 2,
+    };
+    &URIS[index]
+}
+
+/// `svg` as a `data:` URI an `img` can load without any file on disk.
+fn svg_data_uri(svg: &[u8]) -> String {
+    use base64::Engine;
+    format!("data:image/svg+xml;base64,{}", base64::engine::general_purpose::STANDARD.encode(svg))
 }
 
 #[component]
@@ -699,5 +715,23 @@ pub fn SettingsPage() -> Element {
           }
         }
       }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use base64::Engine;
+
+    #[test]
+    fn every_language_flag_is_an_inline_svg() {
+        for language in Language::ALL {
+            let uri = flag_for(language);
+            let encoded = uri
+                .strip_prefix("data:image/svg+xml;base64,")
+                .expect("flag must be a base64 SVG data URI, not a file path");
+            let svg = base64::engine::general_purpose::STANDARD.decode(encoded).unwrap();
+            assert!(String::from_utf8(svg).unwrap().contains("<svg"));
+        }
     }
 }
