@@ -16,6 +16,16 @@
                 [26.0, 156.0],
                 [176.0, 545.0]
             ]
+        },
+        "MouseWheelUp": {
+            "timing": [
+                [42.0, 62.0]
+            ]
+        },
+        "MouseWheelDown": {
+            "timing": [
+                [42.0, 62.0]
+            ]
         }
     },
     "id": "mouse-chat",

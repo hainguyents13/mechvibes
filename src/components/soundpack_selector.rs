@@ -189,6 +189,16 @@ fn SoundpackDropdown(soundpack_type: SelectorType, icon: Element, label: String)
                 .find(|pack| pack.folder_path == current()) // Use folder_path for comparison
     );
 
+    // The engine plays nothing for a wheel code a pack leaves undefined, so a
+    // mouse pack without one is silent on scroll. Saying so here answers the
+    // "scrolling makes no sound" question before it becomes a bug report.
+    let lacks_scroll_sound = use_memo(move || {
+        let current = current();
+        soundpack_type == SelectorType::Mouse &&
+            !current.is_empty() &&
+            crate::libs::audio::soundpack_loader::mouse_pack_has_wheel_sound(&current) == Some(false)
+    });
+
     // Check if there are any soundpacks available for this type
     let has_soundpacks = use_memo(move || {
         soundpacks()
@@ -444,6 +454,10 @@ fn SoundpackDropdown(soundpack_type: SelectorType, icon: Element, label: String)
                 search_query.set(String::new());
             },
           }
+        }
+
+        if lacks_scroll_sound() && !is_loading() {
+          div { class: "text-xs text-base-content/50 mt-1", "{strings.soundpacks.no_scroll_sound}" }
         }
 
         // Error display
