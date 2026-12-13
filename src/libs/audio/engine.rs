@@ -1286,7 +1286,7 @@ mod tests {
 
     #[test]
     fn undefined_mouse_codes_stay_silent() {
-        // Every real pack defines only the two primary buttons, and the engine
+        // A pack may define only the two primary buttons, and the engine
         // deliberately does not substitute another sound for a code a pack
         // leaves undefined. The wheel, the wheel click and the extra buttons
         // resolve to nothing - silent, no panic.

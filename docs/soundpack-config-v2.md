@@ -260,8 +260,8 @@ actually capture depends on the platform:
 | `MouseLeft` | Left button press/release | Everywhere |
 | `MouseRight` | Right button press/release | Everywhere |
 | `MouseMiddle` | Middle (wheel) button press/release | Windows, Linux |
-| `MouseWheelUp` | Wheel scrolled up | Linux under Wayland |
-| `MouseWheelDown` | Wheel scrolled down | Linux under Wayland |
+| `MouseWheelUp` | Wheel scrolled up | Windows (since v3.5.0), and Linux under Wayland |
+| `MouseWheelDown` | Wheel scrolled down | Windows (since v3.5.0), and Linux under Wayland |
 | `Mouse4` | First extra button (usually Back) | Windows, and Linux under Wayland |
 | `Mouse5` | Second extra button (usually Forward) | Windows, and Linux under Wayland |
 | `Mouse6`, `Mouse7` | Further extra buttons, on mice that have them | Linux under Wayland |
@@ -275,18 +275,25 @@ Three limits are worth knowing before you build a pack around these codes:
   X11 buttons 4 to 7 as wheel axes, so the side buttons reach it as unknown
   codes: Back is reported as `Mouse8` and Forward is dropped. The `Mouse4` and
   `Mouse5` pair comes from Wayland only.
-- **The wheel is Linux under Wayland only.** The Windows Raw Input listener maps
-  buttons only, and on X11 and macOS the rdev branch that would report the wheel
-  is commented out, so none of those platforms forward it: on macOS rdev does see
-  the wheel, the app just does not act on it. Touchpad scrolling is not covered
-  either: two-finger scrolling is synthesized by the compositor and produces no
-  `REL_WHEEL` delta, so it makes no sound.
+- **The wheel works on Windows (since v3.5.0) and on Linux under Wayland.** The
+  Windows Raw Input listener reports each vertical wheel step as a press-only
+  `MouseWheelUp`/`MouseWheelDown`; horizontal tilt is not reported. On X11 and
+  macOS the rdev branch that would report the wheel is commented out, so neither
+  forwards it: on macOS rdev does see the wheel, the app just does not act on
+  it. Touchpad scrolling on Linux is not covered either: two-finger scrolling is
+  synthesized by the compositor and produces no `REL_WHEEL` delta, so it makes
+  no sound.
+- **The wheel has no release.** Define it with a single timing window, which
+  plays on each step. The engine caps wheel sounds at one per 120 ms, shared by
+  both directions, so fast scrolling does not machine-gun the sound.
 
 **A mouse code a pack does not define produces no sound.** The app deliberately
 does not substitute another sound: a wheel that sounds like the left click is
 worse than silence. So a pack that wants wheel, wheel-click or extra-button
 sounds has to define them; a pack that defines only `MouseLeft`/`MouseRight`
-simply stays silent for the rest.
+simply stays silent for the rest. The mouse pack picker on Home says so under
+the selected pack when it has no wheel sound. The built-in mouse packs define
+both wheel codes with a short slice of their own audio.
 
 Define a mouse sound by adding its timing entry to `definitions`:
 

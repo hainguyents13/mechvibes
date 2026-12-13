@@ -807,6 +807,27 @@ fn mouse_button_for_definition(definition: &str) -> &str {
     }
 }
 
+/// Whether any of a mouse pack's definition keys is a wheel sound.
+///
+/// Keys go through `mouse_button_for_definition` first, the same translation
+/// the loader applies, so the answer matches what the engine will play.
+fn definitions_have_wheel_sound<'a>(mut keys: impl Iterator<Item = &'a str>) -> bool {
+    keys.any(|key| super::engine::is_wheel_code(mouse_button_for_definition(key)))
+}
+
+/// Whether the mouse pack `soundpack_id` defines a scroll sound, read from its
+/// `config.json`. `None` when the config cannot be read or has no
+/// `definitions` object, so the caller shows nothing rather than a wrong note.
+///
+/// The engine never substitutes another sound for an undefined wheel code, so
+/// a pack without one is silent on scroll; the Home picker uses this to say so.
+pub fn mouse_pack_has_wheel_sound(soundpack_id: &str) -> Option<bool> {
+    let content = std::fs::read_to_string(paths::soundpacks::config_json(soundpack_id)).ok()?;
+    let config: serde_json::Value = serde_json::from_str(&content).ok()?;
+    let definitions = config.get("definitions")?.as_object()?;
+    Some(definitions_have_wheel_sound(definitions.keys().map(String::as_str)))
+}
+
 fn create_mouse_mappings(
     soundpack: &SoundPack,
     _samples: &[f32]
@@ -1058,8 +1079,10 @@ fn capture_soundpack_loading_error(soundpack_id: &str, error: &str) {
 #[cfg(test)]
 mod tests {
     use super::{
+        definitions_have_wheel_sound,
         mouse_button_for_definition,
         relative_soundpack_id,
+        SoundPack,
         SoundpackLoadError,
     };
 
@@ -1126,6 +1149,44 @@ mod tests {
         assert_eq!(mouse_button_for_definition("Escape"), "MouseLeft");
         assert_eq!(mouse_button_for_definition("Digit1"), "MouseRight");
         assert_eq!(mouse_button_for_definition("Digit2"), "MouseMiddle");
+    }
+
+    #[test]
+    fn a_pack_with_a_wheel_definition_has_a_scroll_sound() {
+        assert!(definitions_have_wheel_sound(["MouseLeft", "MouseWheelUp"].into_iter()));
+        assert!(definitions_have_wheel_sound(["MouseWheelDown"].into_iter()));
+    }
+
+    #[test]
+    fn a_pack_with_only_buttons_has_no_scroll_sound() {
+        assert!(!definitions_have_wheel_sound(["MouseLeft", "MouseRight", "MouseMiddle"].into_iter()));
+        // V1-era keys map onto buttons, never onto the wheel.
+        assert!(!definitions_have_wheel_sound(["Escape", "Digit1", "Digit2"].into_iter()));
+        assert!(!definitions_have_wheel_sound(std::iter::empty()));
+    }
+
+    #[test]
+    fn every_built_in_mouse_pack_has_a_short_scroll_sound() {
+        // The bundled mouse packs used to define only the two primary buttons,
+        // so scrolling was silent with all of them. Each now carries a short
+        // slice of its own audio for both wheel directions: one window, since
+        // the wheel has no release, and short enough to read as a tick rather
+        // than a full click.
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("soundpacks/mouse");
+        for pack in ["chat", "ping", "vibrate", "wooden"] {
+            let path = root.join(pack).join("config.json");
+            let content = std::fs::read_to_string(&path).expect("built-in pack config");
+            let soundpack: SoundPack = serde_json::from_str(&content).expect("valid pack config");
+            for code in ["MouseWheelUp", "MouseWheelDown"] {
+                let definition = soundpack.definitions
+                    .get(code)
+                    .unwrap_or_else(|| panic!("{pack} has no {code}"));
+                assert_eq!(definition.timing.len(), 1, "{pack} {code} is press-only");
+                let [start, end] = definition.timing[0];
+                assert!(end > start, "{pack} {code} window is empty");
+                assert!(end - start <= 30.0, "{pack} {code} should be a short tick");
+            }
+        }
     }
 
     #[test]

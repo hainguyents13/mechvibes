@@ -40,6 +40,7 @@ zone! {
         new_badge: "New", "新", "Nuevo",
         in_use_badge: "In use", "使用中", "En uso",
         use_this_title: "Use this sound pack", "使用此音效包", "Usar este paquete de sonido",
+        no_scroll_sound: "This sound pack has no scroll sound.", "此音效包没有滚轮音效。", "Este paquete de sonido no tiene sonido de desplazamiento.",
         starred_hint: "Star more packs on the Sound packs page to list them here.", "在音效包页面收藏更多音效包，即可在此列出。", "Marca más paquetes en la página Paquetes de sonido para verlos aquí.",
         load_failed: "Failed to load {} soundpack: {}", "加载{}音效包失败：{}", "No se pudo cargar el paquete de sonido de {}: {}",
 

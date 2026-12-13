@@ -16,6 +16,16 @@
                 [99.0, 321.0],
                 [368.0, 633.0]
             ]
+        },
+        "MouseWheelUp": {
+            "timing": [
+                [100.0, 120.0]
+            ]
+        },
+        "MouseWheelDown": {
+            "timing": [
+                [100.0, 120.0]
+            ]
         }
     },
     "id": "mouse-vibrate",

@@ -16,6 +16,16 @@
                 [261.0, 295.0],
                 [373.0, 402.0]
             ]
+        },
+        "MouseWheelUp": {
+            "timing": [
+                [263.0, 283.0]
+            ]
+        },
+        "MouseWheelDown": {
+            "timing": [
+                [263.0, 283.0]
+            ]
         }
     },
     "id": "mouse-ping",
