@@ -27,6 +27,9 @@ pub struct CliArgs {
     pub headless: bool,
     /// Start with the window hidden (auto-start uses this).
     pub minimized: bool,
+    /// Draw the window without the GPU and without transparency, for this
+    /// run only (see `libs::safe_mode`).
+    pub safe_mode: bool,
     /// Session-only keyboard soundpack override. Never persisted.
     pub soundpack: Option<String>,
     /// Session-only mouse soundpack override. Never persisted.
@@ -58,6 +61,9 @@ pub fn parse<I>(args: I) -> CliArgs where I: IntoIterator<Item = OsString> {
             }
             Some("--minimized") => {
                 parsed.minimized = true;
+            }
+            Some(crate::libs::safe_mode::SAFE_MODE_ARG) => {
+                parsed.safe_mode = true;
             }
             Some(SOUNDPACK_ARG) => {
                 parsed.soundpack = take_value(&mut args);
@@ -187,6 +193,14 @@ mod tests {
         // Pre-existing behavior: the Windows auto-start entry passes this.
         assert!(parse(args(&["--minimized"])).minimized);
         assert!(!parse(args(&["--minimized"])).headless);
+    }
+
+    #[test]
+    fn safe_mode_is_recognized_on_its_own() {
+        let parsed = parse(args(&[crate::libs::safe_mode::SAFE_MODE_ARG]));
+        assert!(parsed.safe_mode);
+        assert!(!parsed.headless && !parsed.minimized);
+        assert!(!parse(args(&[])).safe_mode, "a plain launch is not in safe mode");
     }
 
     #[test]

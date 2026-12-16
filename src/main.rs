@@ -180,6 +180,11 @@ fn main() {
     // Initialize debug logging first
     utils::logger::init_debug_logging();
 
+    // A copy of the log on disk, readable when the window is not. Started
+    // only once the single-instance lock is held, so a second launch that
+    // just raises the window does not rotate away the running copy's log.
+    utils::log_file::start(&state::paths::data::logs_dir());
+
     env_logger::init();
 
     // Opt-in latency tracing (MECHVIBES_TRACE=1). Must run before the input
@@ -353,6 +358,17 @@ fn main() {
         always_eprint!("⚠️ Warning: Failed to load window icon - taskbar icon may not appear");
     }
 
+    // Safe mode draws without the GPU and on an opaque window, for PCs where
+    // the WebView keeps failing and the window would otherwise stay white.
+    let safe_mode = libs::safe_mode::decide(cli.safe_mode, libs::safe_mode::remembered());
+    if let Some(cause) = &safe_mode {
+        always_print!("🛟 Safe mode ({}): the window is drawn without the GPU", cause);
+    }
+    // Linux windows are opaque already and take no WebView2 arguments.
+    #[cfg_attr(target_os = "linux", allow(unused_variables))]
+    let safe = safe_mode.is_some();
+    libs::safe_mode::set_active(safe_mode);
+
     // Create a WindowBuilder with custom appearance and vertical resizing
     // On Linux, disable transparency to ensure proper border-radius and shadow rendering
     #[cfg(target_os = "linux")]
@@ -375,7 +391,7 @@ fn main() {
     #[cfg(not(target_os = "linux"))]
     let window_builder = WindowBuilder::default()
         .with_title(APP_NAME)
-        .with_transparent(true) // Enable transparency for custom window styling
+        .with_transparent(!safe) // Transparency for custom window styling, off in safe mode
         .with_always_on_top(false) // Allow normal window behavior for taskbar
         .with_inner_size(LogicalSize::new(window_width, default_height))
         .with_min_inner_size(LogicalSize::new(window_width, min_height))
@@ -389,6 +405,15 @@ fn main() {
     let config = Config::new()
         .with_window(window_builder)
         .with_menu(None);
+
+    // Replaces wry's own WebView2 arguments, which `windows_browser_args`
+    // repeats. Only in safe mode, so a normal start is unchanged.
+    #[cfg(target_os = "windows")]
+    let config = if safe {
+        config.with_windows_browser_args(libs::safe_mode::windows_browser_args())
+    } else {
+        config
+    };
 
     // macOS: an app that starts hidden in the menu bar starts without its Dock
     // icon, the same as one hidden there later. The bundle still launches it as

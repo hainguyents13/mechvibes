@@ -11,6 +11,9 @@ pub mod input_manager;
 pub mod mic_activity;
 pub mod protocol;
 pub mod routes;
+// Safe mode (window without the GPU) and WebView2 crash recovery.
+pub mod safe_mode;
+pub mod webview_recovery;
 pub mod theme;
 pub mod trace;
 pub mod tray;

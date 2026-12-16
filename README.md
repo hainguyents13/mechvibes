@@ -37,7 +37,7 @@ All links point to the [latest release](https://github.com/hainguyents13/mechvib
 - **Languages**: Mechvibes speaks English, Simplified Chinese and Spanish, and starts in the language of your computer. Switch it in Settings > General > Language.
 - **Verified updates**: on Windows, click **Update now** and Mechvibes downloads, checks and installs the new version. On macOS and Linux the app tells you when an update is out and links to the download page.
 - **Your settings stay put**: they are saved in `%APPDATA%\Mechvibes` (Windows), `~/.local/share/mechvibes` (Linux) or `~/Library/Application Support/Mechvibes` (macOS), so they survive restarts, updates and reinstalls. Uninstalling on Windows keeps them unless you choose to delete them.
-- **Logs for bug reports**: Settings > Debug shows a live log, with an **Export logs** button for attaching to an issue.
+- **Logs for bug reports**: Settings > Debug shows a live log, with an **Export logs** button for attaching to an issue. The last three runs are also saved as `last-run.log` files in the `logs` folder next to your settings, so you can send one even when the window does not open.
 
 ## Languages
 
@@ -156,7 +156,7 @@ The ping goes to [mechvibes.com](https://mechvibes.com), which only adds it to a
 
 Mechvibes also checks GitHub for a new version once a day. That check sends nothing about you.
 
-Logs stay on your device until you click **Export logs** in Settings > Debug. The keys you press are never written to the log (they show as `***`), and your user name in file paths is replaced with `[username]` in the export.
+Logs stay on your device: in the `logs` folder next to your settings (the last three runs, at most 2 MB each) and in **Export logs** in Settings > Debug. Nothing is sent anywhere unless you send it. The keys you press are never written to the log (they show as `***`), and your user name in file paths is replaced with `[username]` in the log files and the export.
 
 ## Building from source
 
@@ -266,6 +266,11 @@ For architecture details, see [docs/system-architecture.md](docs/system-architec
 
 **`Ctrl+Alt+M` does nothing?**
 - The shortcut works whenever Mechvibes can hear your keyboard. If keys make sound but the shortcut does not, export the logs from Settings > Debug and [open an issue](https://github.com/hainguyents13/mechvibes/issues).
+
+**Windows: the window opens white, but keys still make sound?**
+- Mechvibes reloads the window by itself when the part of Microsoft Edge WebView2 that draws it crashes. If it keeps crashing, the next start draws the window without the graphics card (safe mode). Turn that off again in Settings > Debug.
+- To try safe mode right away, quit Mechvibes from the tray and start it with `mechvibes.exe --safe-mode` from the folder it is installed in.
+- Send `%APPDATA%\Mechvibes\logs\last-run.log` with your report.
 
 **Linux: no keyboard input detected?**
 - Check that your user is in the `input` group: `groups $USER` should list `input`.

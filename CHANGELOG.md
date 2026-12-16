@@ -12,8 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Windows: the installer says what Mechvibes sends, and lets you turn it off.** Before installing, it shows what the anonymous launch ping contains and what Setup changes on your PC, with a "Share anonymous usage stats" checkbox. Your answer becomes the setting in Settings > Privacy. Silent installs and auto-updates keep the setting you have.
 - **The built-in sound packs are licensed under CC BY 4.0.** Use the keyboard and mouse sounds anywhere, commercially too, with the credit "Keyboard sounds from Mechvibes (https://mechvibes.com)". `CREDITS.md` lists every file that ships with the app and its license.
 
+### Added
+
+- **Log files you can send when the window will not open.** Every run is also saved as `last-run.log` in the `logs` folder next to your settings (`%APPDATA%\Mechvibes\logs` on Windows), with the two runs before it. Settings > Debug shows the folder. Your user name in paths is masked, as in an export.
+- **Windows: safe mode.** Start Mechvibes with `--safe-mode` to draw the window without the graphics card and without transparency, for PCs where the window stays white.
+
 ### Fixed
 
+- **Windows: a window that went white comes back by itself.** When the part of WebView2 that draws the window crashed, the window stayed white until Mechvibes was restarted, while keys kept making sound. It now reloads. If it keeps crashing, the next start uses safe mode, which you can turn off in Settings > Debug. Thanks to leonardokz on Discord.
 - **Settings > Privacy says everything the launch ping sends.** It said only the OS and app version; the ping also carries the OS version and your system language.
 
 ## [3.5.12] - 2026-12-06
