@@ -40,7 +40,15 @@ zone! {
         open_app_directory: "Open app directory", "打开应用目录", "Abrir la carpeta de la app",
 
         // The Debug section's log viewer.
-        debug_log_blurb: "Recent activity from the app, kept in memory only. Installed builds have no console, so this is where log lines go. Nothing is written to disk and nothing leaves your device unless you press Export.", "应用最近的活动记录，仅保存在内存中。安装版没有控制台，日志就出现在这里。除非你点击导出，否则不会写入磁盘，也不会离开你的设备。", "Actividad reciente de la app, solo en memoria. Las versiones instaladas no tienen consola, así que aquí van las líneas de registro. Nada se escribe en disco y nada sale de tu equipo salvo que pulses Exportar.",
+        debug_log_blurb: "Recent activity from the app. Installed builds have no console, so this is where log lines go. They are also saved to a log file on this device, and nothing leaves your device unless you send it.", "应用最近的活动记录。安装版没有控制台，日志就出现在这里。日志也会保存到本机的日志文件中，除非你自己发送，否则不会离开你的设备。", "Actividad reciente de la app. Las versiones instaladas no tienen consola, así que aquí van las líneas de registro. También se guardan en un archivo de registro en este equipo, y nada sale de tu equipo salvo que lo envíes tú.",
+        // The log files on disk. `last-run.log` is a file name, not a word.
+        log_files_blurb: "Each run is also saved in this folder, the last {} runs. If the window ever opens blank, send last-run.log from here.", "每次运行的日志也会保存在这个文件夹中，保留最近 {} 次。如果窗口打开后一片空白，请发送这里的 last-run.log。", "Cada ejecución también se guarda en esta carpeta (las últimas {}). Si la ventana se abre en blanco, envía el archivo last-run.log de aquí.",
+        open_log_folder: "Open log folder", "打开日志文件夹", "Abrir la carpeta de registros",
+        // Safe mode: the window drawn without the GPU after it failed to draw.
+        safe_mode_on: "Safe mode is on: the window is drawn without the graphics card.", "安全模式已开启：窗口不使用显卡绘制。", "El modo seguro está activado: la ventana se dibuja sin la tarjeta gráfica.",
+        safe_mode_turn_off: "Use the graphics card again", "重新使用显卡", "Volver a usar la tarjeta gráfica",
+        safe_mode_turned_off: "The next start uses the graphics card again.", "下次启动时将重新使用显卡。", "El próximo inicio volverá a usar la tarjeta gráfica.",
+        safe_mode_turn_off_failed: "Could not turn safe mode off: {}", "无法关闭安全模式：{}", "No se pudo desactivar el modo seguro: {}",
         no_log_lines: "No log lines captured yet.", "尚未捕获到日志。", "Todavía no se ha capturado ninguna línea de registro.",
         export_logs: "Export logs", "导出日志", "Exportar registros",
         // Two counts and no noun that inflects for number in any of the three

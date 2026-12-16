@@ -508,6 +508,16 @@ pub mod data {
         get_writable_data_dir().join("downloads")
     }
 
+    /// This run's log file and the few runs before it (`utils::log_file`)
+    pub fn logs_dir() -> PathBuf {
+        get_writable_data_dir().join("logs")
+    }
+
+    /// Present while the window is drawn without the GPU (`libs::safe_mode`)
+    pub fn safe_mode_marker() -> PathBuf {
+        get_writable_data_dir().join("webview-safe-mode")
+    }
+
     /// A `mechvibes://` link a second launch leaves for the running copy
     pub fn pending_deep_link() -> PathBuf {
         get_writable_data_dir().join("pending-deep-link")

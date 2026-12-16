@@ -10,9 +10,9 @@
 //!
 //! # Rules this module enforces
 //!
-//! - **Nothing is written to disk** until the user presses Export. The buffer
-//!   is memory-only and fixed size, so an app left running for a week costs
-//!   the same as one just launched.
+//! - **The buffer is fixed size**, so an app left running for a week costs
+//!   the same as one just launched. Every line is also copied to this run's
+//!   log file (`log_file`), which is size-capped the same way.
 //! - **No key identities, ever.** Verbose mode routes per-keystroke timing
 //!   lines here with the key masked (see [`mask_key_identities`]). Timing is
 //!   what latency reports need; which key was struck is not, and a log the
@@ -100,7 +100,11 @@ pub fn push(line: &str) {
         if buffer.len() >= CAPACITY {
             buffer.pop_front();
         }
-        buffer.push_back(format!("{} {}", timestamp_now(), part.trim_end_matches('\r')));
+        let entry = format!("{} {}", timestamp_now(), part.trim_end_matches('\r'));
+        // The same line goes to this run's log file, which is how a log
+        // reaches a bug report when the window is too broken to open Settings.
+        crate::utils::log_file::send(&entry);
+        buffer.push_back(entry);
     }
 
     drop(buffer);

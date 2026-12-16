@@ -18,6 +18,11 @@ use std::sync::Arc;
 
 pub fn app() -> Element {
     // Loading state to prevent FOUC
+    // Reload the page when a WebView2 process dies, instead of leaving the
+    // window white for the rest of the run. Registered once, on the UI thread.
+    #[cfg(target_os = "windows")]
+    use_hook(|| crate::libs::webview_recovery::watch(&dioxus::desktop::window().webview));
+
     let mut is_loading = use_signal(|| true);
 
     // Hide content until CSS loads

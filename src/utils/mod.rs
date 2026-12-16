@@ -10,6 +10,7 @@ pub mod delay;
 pub mod legacy_migration;
 pub mod library_client;
 pub mod log_buffer;
+pub mod log_file;
 pub mod logger;
 pub mod look_undo;
 pub mod mood_sounds;

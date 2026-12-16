@@ -231,6 +231,7 @@ mod tests {
         CliArgs {
             headless: true,
             minimized: false,
+            safe_mode: false,
             soundpack: soundpack.map(String::from),
             mouse_soundpack: mouse.map(String::from),
         }

@@ -35,6 +35,8 @@ mechvibes/
 │   │   ├── window_manager.rs   # Window control (minimize, restore)
 │   │   ├── theme.rs            # Theme definitions
 │   │   ├── routes.rs           # Dioxus routing
+│   │   ├── safe_mode.rs        # --safe-mode and the remembered marker: window without GPU or transparency
+│   │   ├── webview_recovery.rs # Reloads the page when a WebView2 process dies; repeated crashes turn safe mode on (Windows)
 │   │   ├── protocol.rs         # IPC protocol (if any)
 │   │   ├── file_server.rs      # Asset serving
 │   │   └── (platform-specific)
@@ -139,6 +141,7 @@ mechvibes/
 │       ├── delay.rs            # Delay/sleep utilities
 │       ├── spacing.rs          # UI spacing constants
 │       ├── logger.rs           # Logging setup
+│       ├── log_file.rs         # Copy of the log on disk: logs/last-run.log, three runs kept, 2 MB cap
 │       ├── auto_startup.rs     # Windows auto-start registry
 │       ├── auto_updater.rs     # Auto-update checker
 │       ├── config_converter.rs # Config format migrations

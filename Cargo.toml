@@ -101,6 +101,9 @@ block2 = "0.6"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.52"
+# Listens for WebView2 process crashes (src/libs/webview_recovery.rs). The
+# version wry builds, so its controller and these handler types are the same.
+webview2-com = "0.38"
 # Microphone-in-use detection (src/libs/mic_activity.rs) and audio-device
 # notifications (src/libs/audio_device_notifications.rs). Same version cpal
 # already builds.

@@ -21,7 +21,9 @@
 
 use crate::components::ui::Toggler;
 use crate::utils::delay;
+use crate::libs::safe_mode;
 use crate::utils::log_buffer;
+use crate::utils::log_file;
 use dioxus::prelude::*;
 
 /// How often the viewer checks whether new lines arrived. Fast enough to read
@@ -40,6 +42,7 @@ pub fn DebugLogViewer() -> Element {
     let mut lines = use_signal(|| log_buffer::recent(log_buffer::VIEWER_LINES));
     let mut verbose = use_signal(log_buffer::verbose_enabled);
     let mut export_status = use_signal(|| None::<Result<String, String>>);
+    let mut safe_mode_status = use_signal(|| None::<Result<(), String>>);
 
     // Live tail. Mounted only while the section is open (see module docs).
     use_future(move || async move {
@@ -123,6 +126,51 @@ pub fn DebugLogViewer() -> Element {
                   "{crate::i18n::fill(strings.chrome.log_save_failed, &[&message])}"
                 }
               },
+          }
+        }
+
+        // Where the log files are, for a window too broken to open this page.
+        if let Some(dir) = log_file::dir() {
+          div { class: "pt-2 border-t border-base-300 space-y-2",
+            p { class: "text-xs text-base-content/70",
+              "{crate::i18n::fill(strings.chrome.log_files_blurb, &[&log_file::KEPT_RUNS])}"
+            }
+            p { class: "text-xs break-all opacity-80", "{dir.display()}" }
+            button {
+              class: "btn btn-soft btn-sm",
+              onclick: move |_| {
+                  if let Err(e) = crate::utils::path::open_path(&dir.display().to_string()) {
+                      crate::always_eprint!("⚠️ Could not open the log folder: {}", e);
+                  }
+              },
+              "{strings.chrome.open_log_folder}"
+            }
+          }
+        }
+
+        // Safe mode, and the way out of it when an earlier run turned it on.
+        if let Some(cause) = safe_mode::active() {
+          div { class: "alert alert-warning alert-soft text-xs flex flex-col items-start gap-2",
+            p { "{strings.chrome.safe_mode_on}" }
+            if matches!(cause, safe_mode::Cause::Remembered(_)) {
+              match safe_mode_status() {
+                  None => rsx! {
+                    button {
+                      class: "btn btn-soft btn-sm",
+                      onclick: move |_| {
+                          safe_mode_status.set(Some(safe_mode::forget().map_err(|e| e.to_string())));
+                      },
+                      "{strings.chrome.safe_mode_turn_off}"
+                    }
+                  },
+                  Some(Ok(())) => rsx! {
+                    p { "{strings.chrome.safe_mode_turned_off}" }
+                  },
+                  Some(Err(message)) => rsx! {
+                    p { "{crate::i18n::fill(strings.chrome.safe_mode_turn_off_failed, &[&message])}" }
+                  },
+              }
+            }
           }
         }
 
