@@ -45,16 +45,18 @@ fn tray_noun(strings: &'static crate::i18n::Strings) -> &'static str {
 const US_FLAG: &[u8] = include_bytes!("../../../assets/flags/us.svg");
 const CN_FLAG: &[u8] = include_bytes!("../../../assets/flags/cn.svg");
 const ES_FLAG: &[u8] = include_bytes!("../../../assets/flags/es.svg");
+const TR_FLAG: &[u8] = include_bytes!("../../../assets/flags/tr.svg");
 
 /// The flag for `language`, as an `img` source.
 fn flag_for(language: Language) -> &'static str {
-    static URIS: std::sync::LazyLock<[String; 3]> = std::sync::LazyLock::new(|| {
-        [US_FLAG, CN_FLAG, ES_FLAG].map(svg_data_uri)
+    static URIS: std::sync::LazyLock<[String; 4]> = std::sync::LazyLock::new(|| {
+        [US_FLAG, CN_FLAG, ES_FLAG, TR_FLAG].map(svg_data_uri)
     });
     let index = match language {
         Language::En => 0,
         Language::Zh => 1,
         Language::Es => 2,
+        Language::Tr => 3,
     };
     &URIS[index]
 }
@@ -323,10 +325,10 @@ pub fn SettingsPage() -> Element {
                     "{strings.settings.language_section_title}"
                   }
                   div { class: "bg-base-100 px-4 py-3 rounded-box space-y-2",
-                    // "System" is not a fourth language: it stores `None`, which
+                    // "System" is not a separate language: it stores `None`, which
                     // means "follow the OS" (see `i18n::resolve`). It gets no
                     // flag, only an invisible separator of the flag's width, so
-                    // its label starts on the same x as the other three.
+                    // its label starts on the same x as the other four.
                     label { class: "flex items-center gap-3 rounded-lg hover:bg-base-200 cursor-pointer",
                       input {
                         r#type: "radio",

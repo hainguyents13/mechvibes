@@ -1,7 +1,7 @@
 //! Languages, detection, and the catalogs behind every string the user reads.
 //!
 //! The catalog is a plain Rust struct of `&'static str` fields — one file per
-//! zone under [`catalog`], with the three translations side by side. That buys
+//! zone under [`catalog`], with the four translations side by side. That buys
 //! three things no runtime table does:
 //!
 //! - A key that is missing or misspelled does not compile (`E0063` / `E0560`).
@@ -9,7 +9,7 @@
 //! - Nothing is allocated per render: [`Language::strings`] hands out a
 //!   `&'static Strings`.
 //!
-//! "Follow the system" is deliberately **not** a fourth language.
+//! "Follow the system" is deliberately **not** a separate language.
 //! `AppConfig::language` is `Option<Language>`, and `None` means "whatever the
 //! OS says", which is what an upgraded config with no `language` key means too.
 //! [`resolve`] turns that into the language actually in use, so the selector can
@@ -27,13 +27,14 @@ pub use strings::Strings;
 /// A language the app can be shown in.
 ///
 /// Serialized as its BCP-47 primary subtag, so `config.json` carries `"en"`,
-/// `"zh"` or `"es"` — stable identifiers that survive reordering this enum.
+/// `"zh"`, `"es"` or `"tr"` — stable identifiers that survive reordering this enum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
     En,
     Zh,
     Es,
+    Tr,
 }
 
 impl Language {
@@ -43,7 +44,7 @@ impl Language {
     /// fails to compile in [`Language::tag`], [`Language::native_label`] and
     /// [`strings::for_language`], and this list is the one place left to update
     /// by hand (`the_selector_lists_every_language` fails if you forget).
-    pub const ALL: [Language; 3] = [Language::En, Language::Zh, Language::Es];
+    pub const ALL: [Language; 4] = [Language::En, Language::Zh, Language::Es, Language::Tr];
 
     /// The identifier used in `config.json` and in the telemetry payload.
     pub const fn tag(self) -> &'static str {
@@ -51,6 +52,7 @@ impl Language {
             Language::En => "en",
             Language::Zh => "zh",
             Language::Es => "es",
+            Language::Tr => "tr",
         }
     }
 
@@ -64,6 +66,7 @@ impl Language {
             Language::En => "English",
             Language::Zh => "简体中文",
             Language::Es => "Español",
+            Language::Tr => "Türkçe",
         }
     }
 
@@ -93,6 +96,7 @@ impl Language {
             "en" => Some(Language::En),
             "zh" => Some(Language::Zh),
             "es" => Some(Language::Es),
+            "tr" => Some(Language::Tr),
             _ => None,
         }
     }
@@ -222,7 +226,7 @@ mod tests {
         // `tag`, `native_label` and `for_language`, but `ALL` would silently miss it.
         assert_eq!(
             Language::ALL.len(),
-            3,
+            4,
             "a language was added or removed: update Language::ALL and this count"
         );
         for language in Language::ALL {
@@ -250,6 +254,8 @@ mod tests {
     #[test]
     fn a_regional_locale_maps_to_its_language() {
         for (locale, expected) in [
+            ("tr-TR", Language::Tr),
+            ("tr_TR.UTF-8", Language::Tr),
             ("es-AR", Language::Es),
             ("es_ES", Language::Es),
             ("es", Language::Es),

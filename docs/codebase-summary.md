@@ -169,7 +169,7 @@ mechvibes/
 │   ├── icon.ico             # Windows taskbar icon
 │   ├── icon.png             # Linux/macOS app icon
 │   ├── starter-themes/      # Ready-made .mvtheme files built into the app, CREDITS.md
-│   └── flags/               # Language flags for Settings > General > Language (us, cn, es)
+│   └── flags/               # Language flags for Settings > General > Language (us, cn, es, tr)
 ├── soundpacks/              # Bundled default soundpacks
 │   └── (pack directories)
 ├── docs/
@@ -377,7 +377,7 @@ Every string the user reads comes from a typed catalog in `src/i18n/`. Nothing i
 
 ### The model
 
-`Language` (`src/i18n/mod.rs`) is `En | Zh | Es` and serializes as its primary subtag (`"en"`, `"zh"`, `"es"`), so the identifier in `config.json` is stable across reordering the enum. `native_label()` returns `English` / `简体中文` / `Español` and is **never translated**: a language is named in its own language, or the one reader who needs it cannot find it. `from_bcp47` keeps only the primary subtag (`es-AR` → `Es`, `zh_TW.UTF-8` → `Zh`) and answers `None` for a language the app does not speak. Chinese has one Simplified catalog for now, so a Traditional locale lands there instead of falling back to English.
+`Language` (`src/i18n/mod.rs`) is `En | Zh | Es | Tr` and serializes as its primary subtag (`"en"`, `"zh"`, `"es"`, `"tr"`), so the identifier in `config.json` is stable across reordering the enum. `native_label()` returns `English` / `简体中文` / `Español` / `Türkçe` and is **never translated**: a language is named in its own language, or the one reader who needs it cannot find it. `from_bcp47` keeps only the primary subtag (`es-AR` → `Es`, `zh_TW.UTF-8` → `Zh`) and answers `None` for a language the app does not speak. Chinese has one Simplified catalog for now, so a Traditional locale lands there instead of falling back to English.
 
 `AppConfig::language` is `Option<Language>` (`src/state/config.rs`). **`None` means "follow the system"**, which is why there is no fourth `System` variant: it is the absence of a preference, not a language. `resolve(preferred)` is `preferred.unwrap_or_else(system_language)`. A config written before the field existed carries no `language` key and loads as `None` (an `Option` field may be absent), so an upgrade keeps the OS language instead of being pinned to English. The field is listed in `data_equals`, which is what `config_writer::apply` uses to decide whether to persist, so choosing a language is saved like any other setting; a damaged value falls back to "follow the system" through `parse_lenient`.
 
@@ -399,16 +399,16 @@ Telemetry keeps its own private copy of layer 1 in `src/utils/telemetry.rs`, on 
 ```rust
 zone! {
     NavStrings {
-        home: "Home", "首页", "Inicio",
+        home: "Home", "首页", "Inicio", "Ana sayfa",
     }
 }
 ```
 
-The `zone!` macro (`src/i18n/catalog/mod.rs`) generates the struct, the three `const`s (`EN`, `ZH`, `ES`) and the test-only `ENTRIES` table from that one list:
+The `zone!` macro (`src/i18n/catalog/mod.rs`) generates the struct, the four `const`s (`EN`, `ZH`, `ES`, `TR`) and the test-only `ENTRIES` table from that one list:
 
 - **A typo does not compile.** `strings.settings.page_title` is a field access; there is no lookup by name, so a misspelled key is `no field … on type …`.
-- **A key cannot be missing from one language.** All three `const`s come from the same list, so a key without its three columns is a macro arity error.
-- **A new zone must be registered.** A new module does not compile until its struct is a field of `Strings` (`src/i18n/strings.rs`) and appears in all three language `const`s. Adding it to `ZONES` (next to the `zone!` block) is what puts it under the invariants — the compiler does not ask for that one.
+- **A key cannot be missing from one language.** All four `const`s come from the same list, so a key without its four columns is a macro arity error.
+- **A new zone must be registered.** A new module does not compile until its struct is a field of `Strings` (`src/i18n/strings.rs`) and appears in all four language `const`s. Adding it to `ZONES` (next to the `zone!` block) is what puts it under the invariants — the compiler does not ask for that one.
 
 `Strings` is the composed struct, one field per zone. `src/i18n/strings.rs` builds one `const Strings` per language out of the zone `const`s and `for_language` matches on the variant; `Language::strings()` hands out a `&'static Strings`, so nothing is allocated per render.
 
@@ -442,7 +442,7 @@ Two zones guard what the compiler cannot. `nav.rs` pins the English dock labels 
 ### Adding a Language
 
 1. Add the variant to `Language` (`src/i18n/mod.rs`) and its arms in `tag` and `native_label`; add it to `Language::ALL` and bump the count in `the_selector_lists_every_language`. The compiler names the first two; `ALL` is the one place it does not check.
-2. Widen `zone!` (`src/i18n/catalog/mod.rs`) by one column: one more `literal` in the matcher, one more `const` it emits, one more column in `ENTRIES`. The invariant tests destructure `(key, en, zh, es)`, so they change shape with it.
+2. Widen `zone!` (`src/i18n/catalog/mod.rs`) by one column: one more `literal` in the matcher, one more `const` it emits, one more column in `ENTRIES`. The invariant tests destructure `(key, en, zh, es, tr)`, so they change shape with it.
 3. Fill the new column in every zone file — eleven today. A file left behind fails with a macro error on the offending line: it points at the line, not at the key.
 4. `src/i18n/strings.rs`: one more `const Strings` and an arm in `for_language`, whose match is exhaustive.
 5. A flag in `assets/flags/` and its arm in `flag_for` (`src/components/pages/settings.rs`).
