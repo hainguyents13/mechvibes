@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [3.5.13] - 2026-12-19
 
 ### Changed
 
@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Windows: a window that went white comes back by itself.** When the part of WebView2 that draws the window crashed, the window stayed white until Mechvibes was restarted, while keys kept making sound. It now reloads. If it keeps crashing, the next start uses safe mode, which you can turn off in Settings > Debug. Thanks to leonardokz on Discord.
 - **Settings > Privacy says everything the launch ping sends.** It said only the OS and app version; the ping also carries the OS version and your system language.
+- **Scrolling plays a sound with the built-in mouse packs.** Chat, Ping, Vibrate and Wooden only had sounds for the left and right buttons, so scrolling was silent with all of them. Each now plays a short tick from its own sound when you scroll. When the mouse pack you picked on Home has no scroll sound, the picker says so.
+- **The language flags show in Settings.** In the installed app, the flags next to each language in Settings > General > Language showed as broken images. They now show.
+- **The app uses its own font again.** In the installed app, the Lato font and the window icon did not load, so all text fell back to the system font. Both are now built into the app.
 
 ## [3.5.12] - 2026-12-06
 
