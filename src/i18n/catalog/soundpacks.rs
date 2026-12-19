@@ -31,7 +31,7 @@ zone! {
 
         // ----- The pack picker on Home -----
         select_placeholder: "Select a {} sound pack...", "选择一个{}音效包…", "Elige un paquete de sonido de {}…", "Bir {} ses paketi seçin...",
-        search_hint: "Search {} sound packs...", "搜索{}音效包…", "Buscar paquetes de sonido de {}…", "{} ses paketlerinde ara...",
+        search_hint: "Search {} sound packs...", "搜索{}音效包…", "Buscar paquetes de sonido de {}…", "{} paketi ara…",
         not_found: "No {} sound packs found", "未找到{}音效包", "No se encontraron paquetes de sonido de {}", "Hiç {} ses paketi bulunamadı",
         no_soundpacks_available: "No sound packs available", "没有可用的音效包", "No hay paquetes de sonido disponibles", "Kullanılabilir ses paketi yok",
         random_pack_title: "Pick a random sound pack", "随机选择一个音效包", "Elegir un paquete de sonido al azar", "Rastgele ses paketi seç",

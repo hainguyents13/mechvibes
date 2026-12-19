@@ -30,7 +30,7 @@ zone! {
         // ---- The theme on screen ----
         share: "Share", "分享", "Compartir", "Paylaş",
         import_theme: "Import", "导入", "Importar", "İçe aktar",
-        find_more: "Find more", "发现更多", "Ver más", "Daha fazlasını bul",
+        find_more: "Find more", "发现更多", "Ver más", "Tema bul",
         theme_mode_light: "Light", "浅色", "Claro", "Açık",
         theme_mode_dark: "Dark", "深色", "Oscuro", "Koyu",
         theme_mode_system: "System", "跟随系统", "Sistema", "Sistem",
@@ -145,7 +145,7 @@ zone! {
         color_type_placeholder: "Or type a color, like #ff0000",
         "或输入颜色，例如 #ff0000",
         "O escribe un color, como #ff0000",
-        "Veya bir renk girin (ör. #ff0000)",
+        "Renk: #ff0000",
 
         // ---- The theme import dialog ----
         import_title_use: "Use this theme?", "使用此主题？", "¿Usar este tema?", "Bu tema uygulansın mı?",
