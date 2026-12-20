@@ -40,6 +40,8 @@ zone! {
         tray_noun_tray: "tray", "托盘", "bandeja",
 
         // ----- General: the togglers -----
+        key_variants_title: "Vary key sounds", "切换按键录音", "Variar sonidos de teclas",
+        key_variants_description: "Switch between recordings of the same key when the pack includes them. Turn off to use the main recording every time.", "如果声音包为同一按键提供了多段录音，每次按键时切换录音。关闭后始终使用主录音。", "Alterna entre grabaciones de la misma tecla si el paquete las incluye. Desactiva esta opción para usar siempre la grabación principal.",
         volume_boost_title: "Volume boost (200% max)", "音量增强（最高 200%）", "Aumento de volumen (máx. 200%)",
         volume_boost_description: "Allow volume sliders to go up to 200%. May cause audio distortion at high levels.", "允许音量滑块最高到 200%。高音量时可能导致音频失真。", "Permite que los controles de volumen lleguen al 200%. Puede causar distorsión a volúmenes altos.",
         mute_mic_title: "Mute while the microphone is in use", "麦克风使用期间静音", "Silenciar mientras se usa el micrófono",

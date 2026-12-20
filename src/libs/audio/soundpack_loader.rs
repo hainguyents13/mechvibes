@@ -768,26 +768,6 @@ fn create_soundpack_metadata(
     })
 }
 
-fn create_key_mappings(
-    soundpack: &SoundPack,
-    _samples: &[f32]
-) -> std::collections::HashMap<String, Vec<(f64, f64)>> {
-    let mut key_mappings = std::collections::HashMap::new(); // For keyboard soundpacks, use the definitions field for keyboard mappings
-    // For mouse soundpacks, return empty key mappings
-    if soundpack.soundpack_type == crate::state::soundpack::SoundpackType::Keyboard {
-        for (key, key_def) in &soundpack.definitions {
-            // Convert KeyDefinition timing to Vec<(f64, f64)>
-            let converted_mappings: Vec<(f64, f64)> = key_def.timing
-                .iter()
-                .map(|pair| (pair[0] as f64, pair[1] as f64))
-                .collect();
-            key_mappings.insert(key.clone(), converted_mappings);
-        }
-    }
-
-    key_mappings
-}
-
 /// Translates a mouse pack's definition key into the button code the runtime
 /// actually emits.
 ///
@@ -926,21 +906,20 @@ fn load_keyboard_pack_into_engine_inner(
     }
 
     let (original, resampled) = load_audio_file(&soundpack_path, &mut soundpack, state.device_rate)?;
-    let key_mappings = create_key_mappings(&soundpack, &resampled.0);
+    let duration_ms = original.0.len() as f64 * 1000.0 / original.1 as f64 / original.2 as f64;
+    let single = soundpack.definition_method == "single";
 
     let (audio_samples, channels, sample_rate) = resampled;
     state.keyboard_samples = Some((Arc::new(audio_samples), channels, sample_rate));
     let (orig_samples, orig_channels, orig_rate) = original;
     state.keyboard_samples_original = Some((Arc::new(orig_samples), orig_channels, orig_rate));
 
-    state.key_map.clear();
-    for (key, mappings) in key_mappings {
-        let converted: Vec<[f32; 2]> = mappings
-            .into_iter()
-            .map(|(start, end)| [start as f32, end as f32])
-            .collect();
-        state.key_map.insert(key, converted);
-    }
+    // Replacing the map drops pending releases from the previous pack.
+    // Keep the physical debounce state until any held keys come up.
+    state.key_map = soundpack.definitions.iter().filter_map(|(code, def)| {
+        let key = super::key_playback::KeyPlayback::new(def, single, duration_ms)?;
+        Some((code.clone(), key))
+    }).collect();
     state.key_sinks.clear();
 
     update_soundpack_cache(&soundpack_path, &soundpack, soundpack_id);

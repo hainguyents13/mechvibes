@@ -6,6 +6,7 @@ use std::sync::{ Arc, OnceLock };
 use std::time::{ Duration, Instant };
 
 use crate::libs::device_manager::DeviceManager;
+use super::key_playback::KeyPlayback;
 
 const FADE_IN_MS: f32 = 2.0;
 const FADE_OUT_MS: f32 = 5.0;
@@ -38,6 +39,7 @@ pub enum AudioCommand {
     SetVolume(f32),
     SetMouseVolume(f32),
     SetSoundEnabled(bool),
+    SetKeyVariants(bool),
     SetKeyboardSoundEnabled(bool),
     SetMouseSoundEnabled(bool),
     /// Sent by the microphone watcher (`libs::mic_activity`). Runtime only,
@@ -198,7 +200,7 @@ pub(super) struct EngineState {
     pub(super) keyboard_samples_original: Option<DecodedAudio>,
     pub(super) mouse_samples: Option<DecodedAudio>,
     pub(super) mouse_samples_original: Option<DecodedAudio>,
-    pub(super) key_map: HashMap<String, Vec<[f32; 2]>>,
+    pub(super) key_map: HashMap<String, KeyPlayback>,
     pub(super) mouse_map: HashMap<String, Vec<[f32; 2]>>,
 
     key_pressed: HashMap<String, bool>,
@@ -217,6 +219,7 @@ pub(super) struct EngineState {
     /// Another app is using a microphone and the user asked to go quiet then.
     /// Never persisted; starts off and only `SetMicMuted` moves it.
     mic_muted: bool,
+    key_variants: bool,
     keyboard_sound_enabled: bool,
     mouse_sound_enabled: bool,
 }
@@ -314,19 +317,17 @@ impl EngineState {
             mouse_volume: config.mouse_volume,
             sound_enabled: config.enable_sound,
             mic_muted: false,
+            key_variants: config.key_variants,
             keyboard_sound_enabled: config.enable_keyboard_sound,
             mouse_sound_enabled: config.enable_mouse_sound,
         }
     }
 
     fn handle_key_event(&mut self, code: &str, down: bool) {
-        if !should_play(self.sound_enabled, self.mic_muted, self.keyboard_sound_enabled) {
-            return;
-        }
-        if !debounce_press(&mut self.key_pressed, code, down) {
-            return;
-        }
-        if let Some((start, end)) = lookup_timing(&self.key_map, code, down) {
+        let enabled = should_play(self.sound_enabled, self.mic_muted, self.keyboard_sound_enabled);
+        if let Some([start, end]) = keyboard_segment(
+            &mut self.key_map, &mut self.key_pressed, code, down, enabled, self.key_variants
+        ) {
             play_segment(
                 &self.stream_handle,
                 &self.keyboard_samples,
@@ -466,6 +467,22 @@ fn debounce_press(pressed: &mut HashMap<String, bool>, code: &str, down: bool) -
     }
     pressed.insert(code.to_string(), down);
     true
+}
+
+/// Keep physical state across pack switches and mute transitions. Only
+/// accepted keydowns may advance a key's selection.
+fn keyboard_segment(
+    keys: &mut HashMap<String, KeyPlayback>,
+    pressed: &mut HashMap<String, bool>,
+    code: &str,
+    down: bool,
+    enabled: bool,
+    variants: bool
+) -> Option<[f32; 2]> {
+    if !debounce_press(pressed, code, down) {
+        return None;
+    }
+    keys.get_mut(code)?.event(down, enabled, variants)
 }
 
 /// Looks up the `[start, end]` (ms) pair for a keydown/keyup event from a
@@ -697,6 +714,7 @@ fn handle_command(state: &mut EngineState, event_tx: &Sender<UiEvent>, command: 
         AudioCommand::SetSoundEnabled(enabled) => {
             state.sound_enabled = enabled;
         }
+        AudioCommand::SetKeyVariants(enabled) => state.key_variants = enabled,
         AudioCommand::SetKeyboardSoundEnabled(enabled) => {
             state.keyboard_sound_enabled = enabled;
         }
@@ -1277,6 +1295,30 @@ mod tests {
                 t0 + Duration::from_secs(3)
             )
         );
+    }
+
+    #[test]
+    fn holding_a_key_neither_retriggers_it_nor_changes_its_release() {
+        let def = serde_json::from_str(r#"{
+            "timing": [[0,10],[10,20]],
+            "variants": [{"timing": [[20,30],[30,40]]}]
+        }"#).unwrap();
+        let mut keys = HashMap::new();
+        let mut pressed = HashMap::new();
+        let make_key = || KeyPlayback::new(&def, true, 40.0).unwrap();
+        keys.insert("KeyA".to_string(), make_key());
+        let mut event = |keys: &mut HashMap<String, KeyPlayback>, down| {
+            keyboard_segment(keys, &mut pressed, "KeyA", down, true, true)
+        };
+        let first = event(&mut keys, true).unwrap();
+        assert_eq!(event(&mut keys, true), None);
+        assert_eq!(event(&mut keys, false), Some([first[1], first[1] + 10.0]));
+        assert_eq!(event(&mut keys, false), None);
+        assert_ne!(event(&mut keys, true).unwrap(), first);
+        keys.insert("KeyA".to_string(), make_key());
+        assert_eq!(event(&mut keys, true), None);
+        assert_eq!(event(&mut keys, false), None);
+        assert!(event(&mut keys, true).is_some());
     }
 
     /// Builds a mouse timing map from literal `[start, end]` pairs.

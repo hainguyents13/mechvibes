@@ -122,6 +122,7 @@ pub struct AppConfig {
     pub mouse_soundpack: String,
     pub volume: f32,
     pub mouse_volume: f32, // Separate volume for mouse sounds
+    pub key_variants: bool,
     pub enable_volume_boost: bool, // Enable/disable volume boost to 200%
     pub enable_sound: bool,
     pub enable_keyboard_sound: bool, // Enable/disable keyboard sounds specifically
@@ -331,6 +332,7 @@ impl AppConfig {
             && self.mouse_soundpack == other.mouse_soundpack
             && self.volume == other.volume
             && self.mouse_volume == other.mouse_volume
+            && self.key_variants == other.key_variants
             && self.enable_volume_boost == other.enable_volume_boost
             && self.enable_sound == other.enable_sound
             && self.enable_keyboard_sound == other.enable_keyboard_sound
@@ -519,6 +521,7 @@ impl Default for AppConfig {
             mouse_soundpack: "mouse/ping".to_string(),
             volume: 1.0,
             mouse_volume: 1.0, // Default mouse volume to 100%
+            key_variants: true,
             enable_volume_boost: false, // Default volume boost disabled
             enable_sound: true,
             enable_keyboard_sound: true, // Default keyboard sounds enabled
@@ -737,6 +740,17 @@ mod tests {
         let mut toggled = restored.clone();
         toggled.floating_dock = true;
         assert!(!toggled.data_equals(&restored), "the toggle must mark the config dirty");
+    }
+
+    #[test]
+    fn key_variants_default_on_and_persist_when_disabled() {
+        let original = parse_lenient("{}").unwrap();
+        assert!(original.key_variants);
+        let mut updated = original.clone();
+        updated.key_variants = false;
+        assert!(!updated.data_equals(&original));
+        let saved = serde_json::to_string(&updated).unwrap();
+        assert!(!parse_lenient(&saved).unwrap().key_variants);
     }
 
     /// A config from before the on-screen keyboard switch loads with it off,
