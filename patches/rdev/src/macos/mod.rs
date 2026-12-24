@@ -5,6 +5,7 @@ mod grab;
 mod keyboard;
 mod keycodes;
 mod listen;
+mod modifiers;
 mod simulate;
 
 pub use crate::macos::display::display_size;
