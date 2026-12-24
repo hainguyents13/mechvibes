@@ -906,7 +906,8 @@ fn load_keyboard_pack_into_engine_inner(
     }
 
     let (original, resampled) = load_audio_file(&soundpack_path, &mut soundpack, state.device_rate)?;
-    let duration_ms = original.0.len() as f64 * 1000.0 / original.1 as f64 / original.2 as f64;
+    let frame_count = original.0.len() / original.1 as usize;
+    let source_rate = original.2;
     let single = soundpack.definition_method == "single";
 
     let (audio_samples, channels, sample_rate) = resampled;
@@ -917,7 +918,7 @@ fn load_keyboard_pack_into_engine_inner(
     // Replacing the map drops pending releases from the previous pack.
     // Keep the physical debounce state until any held keys come up.
     state.key_map = soundpack.definitions.iter().filter_map(|(code, def)| {
-        let key = super::key_playback::KeyPlayback::new(def, single, duration_ms)?;
+        let key = super::key_playback::KeyPlayback::new(def, single, frame_count, source_rate)?;
         Some((code.clone(), key))
     }).collect();
     state.key_sinks.clear();

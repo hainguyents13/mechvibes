@@ -561,8 +561,9 @@ second segment of the selected take, if present, even if the setting
 changed while the key was held. Switching the option off selects the base
 timing on subsequent presses. Other keys keep their own histories.
 
-Each alternative needs one or two positive-length segments inside the file.
-The player ignores malformed alternatives and duplicate press ranges.
+Each alternative needs one or two positive-length segments that start inside the file.
+Ends past EOF are clipped to the last complete frame, just like the base timing.
+The player ignores malformed alternatives, empty slices and duplicate effective press ranges.
 Older players use only the base timing. Mouse and multi-file packs ignore
 variants. The structural validator still checks the base definition, so a
 valid pack can contain skipped alternatives.

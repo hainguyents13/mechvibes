@@ -3,6 +3,22 @@ use std::collections::HashSet;
 
 type Segment = [f32; 2];
 
+/// Match playback's frame rounding and clip to the decoded buffer's EOF.
+/// Clamp before multiplying by channel count, and reject empty slices.
+pub(super) fn clipped_frames(
+    [start, end]: Segment,
+    sample_rate: u32,
+    frame_count: usize,
+) -> Option<[usize; 2]> {
+    if !start.is_finite() || !end.is_finite() || start < 0.0 || start >= end {
+        return None;
+    }
+    let frame_at = |ms: f32| (((ms as f64) / 1000.0) * (sample_rate as f64)) as usize;
+    let start = frame_at(start).min(frame_count);
+    let end = frame_at(end).min(frame_count);
+    (start < end).then_some([start, end])
+}
+
 #[derive(Clone, Copy)]
 struct Take {
     press: Segment,
@@ -35,23 +51,36 @@ pub(super) struct KeyPlayback {
 }
 
 impl KeyPlayback {
-    pub(super) fn new(def: &KeyDefinition, single: bool, duration_ms: f64) -> Option<Self> {
+    pub(super) fn new(
+        def: &KeyDefinition,
+        single: bool,
+        frame_count: usize,
+        sample_rate: u32,
+    ) -> Option<Self> {
         let base = Take::parse(&def.timing)?;
         let mut takes = vec![base];
         if single && !def.variants.is_empty() {
-            // Two choices sharing a press would defeat the no-repeat rule.
-            let identity = |press: Segment| press.map(|ms| (ms + 0.0).to_bits());
-            let mut seen = HashSet::from([identity(base.press)]);
+            // Compare effective source-frame ranges: two takes that become the
+            // same slice after rounding/clipping would defeat the no-repeat rule.
+            let frames = |segment| clipped_frames(segment, sample_rate, frame_count);
+            let mut seen = HashSet::new();
+            if let Some(press) = frames(base.press) {
+                seen.insert(press);
+            }
             for variant in &def.variants {
                 let Some(take) = Take::parse(&variant.timing) else {
                     continue;
                 };
-                if variant
-                    .timing
-                    .iter()
-                    .all(|&[start, end]| start >= 0.0 && start < end && end <= duration_ms as f32)
-                    && seen.insert(identity(take.press))
-                {
+                let Some(press) = frames(take.press) else {
+                    continue;
+                };
+                // A malformed release invalidates the whole take, not just its release.
+                if take.release.is_some_and(|release| frames(release).is_none()) {
+                    continue;
+                }
+                if seen.insert(press) {
+                    // Keep the original milliseconds. The player clips to the actual
+                    // buffer at playback, including after a device-rate change.
                     takes.push(take);
                 }
             }
@@ -106,7 +135,7 @@ mod tests {
 
     fn key(json: &str, single: bool) -> KeyPlayback {
         let def = serde_json::from_str(json).unwrap();
-        KeyPlayback::new(&def, single, 100.0).unwrap()
+        KeyPlayback::new(&def, single, 100, 1000).unwrap()
     }
 
     #[test]
@@ -157,7 +186,8 @@ mod tests {
         let json = r#"{"timing":[[0,10]],"variants":[
             null, {}, {"timing":[["no",10]]}, {"timing":[[0,10],[20,30]]},
             {"timing":[[5,4]]}, {"timing":[[-1,4]]}, {"timing":[[4,4]]},
-            {"timing":[[10,20],[88,101]]}, {"timing":[[1,3],[3,4],[5,6]]},
+            {"timing":[[10,20],[100,101]]}, {"timing":[[100,110]]},
+            {"timing":[[1,3],[3,4],[5,6]]},
             {"timing":[[40,50]]}
         ]}"#;
         assert_eq!(key(json, true).takes.len(), 2);
@@ -168,6 +198,48 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn overlong_variant_press_and_release_are_clipped_at_eof() {
+        let mut k = key(
+            r#"{"timing":[[0,10]],"variants":[{"timing":[[10,101],[88,101]]}]}"#,
+            true,
+        );
+        assert_eq!(k.takes.len(), 2);
+        // Force base first, then the only other take.
+        assert_eq!(k.event(true, true, false), Some([0., 10.]));
+        assert_eq!(k.event(false, true, true), None);
+        let press = k.event(true, true, true).unwrap();
+        let release = k.event(false, true, true).unwrap();
+        assert_eq!(clipped_frames(press, 1000, 100), Some([10, 100]));
+        assert_eq!(clipped_frames(release, 1000, 100), Some([88, 100]));
+    }
+
+    #[test]
+    fn duplicate_presses_after_eof_clipping_are_skipped() {
+        let k = key(
+            r#"{"timing":[[90,101]],"variants":[
+                {"timing":[[90,102]]},{"timing":[[80,103]]},
+                {"timing":[[80,104]]},{"timing":[[75,75.5]]}
+            ]}"#,
+            true,
+        );
+        assert_eq!(k.takes.len(), 2);
+        assert_eq!(k.takes[1].press, [80., 103.]);
+    }
+
+    #[test]
+    fn fractional_eof_clamps_to_the_last_complete_stereo_frame() {
+        // 4409 frames at 44.1 kHz ends just before 100 ms.
+        let frame_count = 4409;
+        let frames = clipped_frames([99., 100.], 44100, frame_count).unwrap();
+        assert_eq!(frames, [4365, 4409]);
+        let [start, end] = frames.map(|frame| frame * 2);
+        assert_eq!((start, end), (8730, 8818));
+        assert_eq!(clipped_frames([100., 101.], 44100, frame_count), None);
+        assert_eq!(clipped_frames([-1., 100.], 44100, frame_count), None);
+        assert_eq!(clipped_frames([99., f32::MAX], 44100, frame_count), Some(frames));
     }
 
     #[test]

@@ -520,27 +520,22 @@ fn play_segment(
     let channels = *channels;
     let sample_rate = *sample_rate;
 
-    let duration = end_ms - start_ms;
-    if start_ms < 0.0 || duration <= 0.0 {
-        return;
-    }
-
-    // Whole frames first, then samples: rounding a sample index directly can
-    // land between a frame's channels and swap left and right.
-    let frame_at = |ms: f32| (((ms as f64) / 1000.0) * (sample_rate as f64)) as usize;
-    let start_sample = frame_at(start_ms) * (channels as usize);
-    let end_sample = frame_at(end_ms) * (channels as usize);
-    let end_sample = end_sample.min(samples.len());
-    if start_sample >= end_sample {
+    let frame_count = samples.len() / channels as usize;
+    let Some([start_frame, end_frame]) =
+        super::key_playback::clipped_frames([start_ms, end_ms], sample_rate, frame_count)
+    else {
         crate::always_eprint!(
-            "❌ [AudioEngine] Invalid sample range for '{}': {}..{} (max {})",
+            "❌ [AudioEngine] Invalid sample range for '{}': {}..{} ms ({} frames)",
             code,
-            start_sample,
-            end_sample,
-            samples.len()
+            start_ms,
+            end_ms,
+            frame_count
         );
         return;
-    }
+    };
+    // Clip whole frames before converting to interleaved sample indices.
+    let start_sample = start_frame * channels as usize;
+    let end_sample = end_frame * channels as usize;
 
     let mut segment_samples = samples[start_sample..end_sample].to_vec();
     apply_fade(&mut segment_samples, channels, sample_rate);
@@ -1305,7 +1300,7 @@ mod tests {
         }"#).unwrap();
         let mut keys = HashMap::new();
         let mut pressed = HashMap::new();
-        let make_key = || KeyPlayback::new(&def, true, 40.0).unwrap();
+        let make_key = || KeyPlayback::new(&def, true, 40, 1000).unwrap();
         keys.insert("KeyA".to_string(), make_key());
         let mut event = |keys: &mut HashMap<String, KeyPlayback>, down| {
             keyboard_segment(keys, &mut pressed, "KeyA", down, true, true)
