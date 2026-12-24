@@ -175,6 +175,7 @@ pub fn key_from_code(code: CGKeyCode) -> Key {
         BACKSPACE => Key::Backspace,
         CAPS_LOCK => Key::CapsLock,
         CONTROL_LEFT => Key::ControlLeft,
+        CONTROL_RIGHT => Key::ControlRight,
         DOWN_ARROW => Key::DownArrow,
         ESCAPE => Key::Escape,
         F1 => Key::F1,
@@ -254,6 +255,30 @@ pub fn key_from_code(code: CGKeyCode) -> Key {
 #[cfg(test)]
 mod test {
     use super::{code_from_key, key_from_code};
+    use crate::rdev::Key;
+
+    /// `test_reversible` cannot catch a key missing from `key_from_code`: it
+    /// becomes `Key::Unknown(code)`, which converts back to the same code.
+    #[test]
+    fn every_modifier_has_a_name() {
+        let modifiers = [
+            (54, Key::MetaRight),
+            (55, Key::MetaLeft),
+            (56, Key::ShiftLeft),
+            (57, Key::CapsLock),
+            (58, Key::Alt),
+            (59, Key::ControlLeft),
+            (60, Key::ShiftRight),
+            (61, Key::AltGr),
+            (62, Key::ControlRight),
+            (63, Key::Function),
+        ];
+        for &(code, key) in modifiers.iter() {
+            assert_eq!(key_from_code(code), key, "key {}", code);
+            assert_eq!(code_from_key(key), Some(code), "key {}", code);
+        }
+    }
+
     #[test]
     fn test_reversible() {
         for code in 0..=65535 {

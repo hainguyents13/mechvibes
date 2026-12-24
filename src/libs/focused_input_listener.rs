@@ -91,9 +91,11 @@ fn map_device_query_keycode(key: Keycode) -> &'static str {
         Keycode::LControl => "ControlLeft",
         Keycode::RControl => "ControlRight",
         Keycode::LAlt => "AltLeft",
-        Keycode::RAlt => "AltRight",
+        // device_query names this key ROption on macOS, RAlt elsewhere.
+        Keycode::RAlt | Keycode::ROption => "AltRight",
         Keycode::LMeta => "MetaLeft",
-        Keycode::RMeta => "MetaRight",
+        // Likewise RCommand on macOS, RMeta elsewhere.
+        Keycode::RMeta | Keycode::RCommand => "MetaRight",
 
         // Arrow keys
         Keycode::Up => "ArrowUp",
@@ -228,6 +230,26 @@ pub fn start_focused_keyboard_listener(
             thread::sleep(Duration::from_millis(10));
         }
     });
+}
+
+#[cfg(test)]
+mod keycode_tests {
+    use super::map_device_query_keycode;
+    use device_query::Keycode;
+
+    #[test]
+    fn right_hand_modifiers_have_a_code_under_every_platform_name() {
+        for (key, code) in [
+            (Keycode::RControl, "ControlRight"),
+            (Keycode::RShift, "ShiftRight"),
+            (Keycode::RAlt, "AltRight"),
+            (Keycode::ROption, "AltRight"),
+            (Keycode::RMeta, "MetaRight"),
+            (Keycode::RCommand, "MetaRight"),
+        ] {
+            assert_eq!(map_device_query_keycode(key), code, "{:?}", key);
+        }
+    }
 }
 
 #[cfg(all(test, target_os = "macos"))]

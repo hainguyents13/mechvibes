@@ -87,6 +87,14 @@ pub type QCallback = unsafe extern "C" fn(
     user_info: *mut c_void,
 ) -> CGEventRef;
 
+fn modifier_event(tracker: &mut ModifierTracker, code: u16, flags: u64) -> Option<EventType> {
+    let key = key_from_code(code);
+    match tracker.update(code, flags)? {
+        ModifierChange::Press => Some(EventType::KeyPress(key)),
+        ModifierChange::Release => Some(EventType::KeyRelease(key)),
+    }
+}
+
 pub unsafe fn convert(
     _type: CGEventType,
     cg_event: &CGEvent,
@@ -116,10 +124,7 @@ pub unsafe fn convert(
             let code = cg_event.get_integer_value_field(EventField::KEYBOARD_EVENT_KEYCODE);
             let code = code.try_into().ok()?;
             let flags = cg_event.get_flags().bits();
-            match MODIFIERS.lock().ok()?.update(code, flags)? {
-                ModifierChange::Press => Some(EventType::KeyPress(key_from_code(code))),
-                ModifierChange::Release => Some(EventType::KeyRelease(key_from_code(code))),
-            }
+            modifier_event(&mut *MODIFIERS.lock().ok()?, code, flags)
         }
         CGEventType::ScrollWheel => {
             let delta_y =
@@ -152,8 +157,31 @@ pub unsafe fn convert(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::rdev::Key;
     use core_graphics::event::CGEventFlags;
     use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
+
+    #[test]
+    fn right_hand_modifiers_are_pressed_and_released_by_name() {
+        let keys = [
+            (54, 0x10_0110, Key::MetaRight),
+            (60, 0x2_0104, Key::ShiftRight),
+            (61, 0x8_0140, Key::AltGr),
+            (62, 0x4_2100, Key::ControlRight),
+        ];
+        let mut tracker = ModifierTracker::new();
+        for &(code, flags, key) in keys.iter() {
+            assert_eq!(
+                modifier_event(&mut tracker, code, flags),
+                Some(EventType::KeyPress(key))
+            );
+            assert_eq!(
+                modifier_event(&mut tracker, code, 0x100),
+                Some(EventType::KeyRelease(key))
+            );
+            assert_eq!(modifier_event(&mut tracker, code, 0x100), None);
+        }
+    }
 
     /// The events are only built and converted here, never posted.
     #[test]

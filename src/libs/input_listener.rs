@@ -376,3 +376,26 @@ pub fn start_unified_input_listener(
         }
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::map_key_to_code;
+    use rdev::Key;
+
+    /// The Ctrl+Alt+M check matches on these codes.
+    #[test]
+    fn modifiers_on_both_sides_have_a_code() {
+        for (key, code) in [
+            (Key::ControlLeft, "ControlLeft"),
+            (Key::ControlRight, "ControlRight"),
+            (Key::Alt, "AltLeft"),
+            (Key::AltGr, "AltRight"),
+            (Key::ShiftLeft, "ShiftLeft"),
+            (Key::ShiftRight, "ShiftRight"),
+            (Key::MetaLeft, "MetaLeft"),
+            (Key::MetaRight, "MetaRight"),
+        ] {
+            assert_eq!(map_key_to_code(key), code, "{:?}", key);
+        }
+    }
+}
