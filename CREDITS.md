@@ -9,7 +9,7 @@ The Mechvibes code is licensed under the [MIT License](LICENSE). The files below
 | Lato font | [`assets/fonts/`](assets/fonts) | Łukasz Dziedzic (tyPoland) | [SIL Open Font License 1.1](assets/fonts/OFL.txt) |
 | Starter themes | [`assets/starter-themes/`](assets/starter-themes) | Mechvibes | MIT, see [`assets/starter-themes/CREDITS.md`](assets/starter-themes/CREDITS.md) |
 | App and file icons | `assets/icon.png`, `assets/icon.ico`, `assets/theme-file.ico`, `favicon.ico` | Mechvibes | MIT |
-| Language flags (United States, China, Spain) | [`assets/flags/`](assets/flags) | National flags, drawn as SVG | Public domain |
+| Language flags (United States, China, Spain, Türkiye) | [`assets/flags/`](assets/flags) | National flags, drawn as SVG | Public domain |
 | Interface icons | Compiled into the app from the [`lucide-dioxus`](https://crates.io/crates/lucide-dioxus) crate | [Lucide](https://lucide.dev) contributors | ISC |
 | Keyboard input on macOS and Linux | [`patches/rdev/`](patches/rdev), a patched copy of [rdev](https://github.com/Narsil/rdev) 0.5.3 | Nicolas Patry and contributors, patch by Mechvibes | [MIT](patches/rdev/LICENSE) |
 

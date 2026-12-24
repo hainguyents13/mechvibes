@@ -2,7 +2,7 @@
 use crate::macos::keyboard::Keyboard;
 use crate::rdev::{Button, Event, EventType};
 use cocoa::base::id;
-use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation, CGEventType, EventField};
+use core_graphics::event::{CGEvent, CGEventTapLocation, CGEventType, EventField};
 use lazy_static::lazy_static;
 use std::convert::TryInto;
 use std::os::raw::c_void;
@@ -10,6 +10,7 @@ use std::sync::Mutex;
 use std::time::SystemTime;
 
 use crate::macos::keycodes::key_from_code;
+use crate::macos::modifiers::{ModifierChange, ModifierTracker};
 
 pub type CFMachPortRef = *const c_void;
 pub type CFIndex = u64;
@@ -34,8 +35,8 @@ pub enum CGEventTapOption {
     ListenOnly = 1,
 }
 
-pub static mut LAST_FLAGS: CGEventFlags = CGEventFlags::CGEventFlagNull;
 lazy_static! {
+    static ref MODIFIERS: Mutex<ModifierTracker> = Mutex::new(ModifierTracker::new());
     pub static ref KEYBOARD_STATE: Mutex<Keyboard> = Mutex::new(Keyboard::new().unwrap());
 }
 
@@ -114,13 +115,10 @@ pub unsafe fn convert(
         CGEventType::FlagsChanged => {
             let code = cg_event.get_integer_value_field(EventField::KEYBOARD_EVENT_KEYCODE);
             let code = code.try_into().ok()?;
-            let flags = cg_event.get_flags();
-            if flags < LAST_FLAGS {
-                LAST_FLAGS = flags;
-                Some(EventType::KeyRelease(key_from_code(code)))
-            } else {
-                LAST_FLAGS = flags;
-                Some(EventType::KeyPress(key_from_code(code)))
+            let flags = cg_event.get_flags().bits();
+            match MODIFIERS.lock().ok()?.update(code, flags)? {
+                ModifierChange::Press => Some(EventType::KeyPress(key_from_code(code))),
+                ModifierChange::Release => Some(EventType::KeyRelease(key_from_code(code))),
             }
         }
         CGEventType::ScrollWheel => {
@@ -149,4 +147,25 @@ pub unsafe fn convert(
         });
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core_graphics::event::CGEventFlags;
+    use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
+
+    /// The events are only built and converted here, never posted.
+    #[test]
+    fn modifier_releases_posted_while_nothing_is_held_give_no_event() {
+        let mut keyboard = Keyboard::new().unwrap();
+        for code in 54..=63 {
+            let source = CGEventSource::new(CGEventSourceStateID::Private).unwrap();
+            let event = CGEvent::new_keyboard_event(source, code, false).unwrap();
+            event.set_type(CGEventType::FlagsChanged);
+            event.set_flags(CGEventFlags::CGEventFlagNull);
+            let converted = unsafe { convert(CGEventType::FlagsChanged, &event, &mut keyboard) };
+            assert_eq!(converted, None, "key {}", code);
+        }
+    }
 }

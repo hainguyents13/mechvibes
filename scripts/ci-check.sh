@@ -36,3 +36,12 @@ cargo check --locked --all-targets ${PROFILE_FLAG[@]+"${PROFILE_FLAG[@]}"}
 # gates, so each OS runs its own subset.
 echo "=== cargo test ==="
 cargo test --locked ${PROFILE_FLAG[@]+"${PROFILE_FLAG[@]}"}
+
+# The patched rdev is not a workspace member, so the run above skips its tests.
+# Only macOS needs them: that is where the patch differs from upstream. `--lib`
+# leaves out the integration tests, which post real key presses, and `macos::`
+# leaves out a keyboard layout test that waits forever for a main run loop.
+if [ "$(uname -s)" = Darwin ]; then
+  echo "=== cargo test (patches/rdev) ==="
+  cargo test --locked --manifest-path patches/rdev/Cargo.toml --target-dir target/rdev --lib macos::
+fi

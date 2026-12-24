@@ -234,7 +234,9 @@ No package grants `/dev/input` access (see `deployment-guide.md`), and there is 
 
 Uses the same code as Linux, but `rdev` on macOS does not have focus issues (unlike Windows).
 
-**Key file:** `input_listener.rs`.
+macOS reports modifiers as `FlagsChanged` events that do not say press or release. The patched `rdev` reads that from the bits of the key itself (`patches/rdev/src/macos/modifiers.rs`) and drops releases of keys that were not held, which other apps can post.
+
+**Key files:** `input_listener.rs`, `patches/rdev/src/macos/modifiers.rs`.
 
 ### 3. Soundpack Loading & Configuration
 
