@@ -350,7 +350,6 @@ pub enum AudioCommand {
     SetVolume(f32),
     SetMouseVolume(f32),
     SetSoundEnabled(bool),
-    SetKeyVariants(bool), // Enable per-key recording variations
     SetKeyboardSoundEnabled(bool),
     SetMouseSoundEnabled(bool),
     LoadKeyboardPack { soundpack_id: String, update_cache_on_error: bool },

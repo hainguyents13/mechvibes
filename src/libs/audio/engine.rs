@@ -39,7 +39,6 @@ pub enum AudioCommand {
     SetVolume(f32),
     SetMouseVolume(f32),
     SetSoundEnabled(bool),
-    SetKeyVariants(bool),
     SetKeyboardSoundEnabled(bool),
     SetMouseSoundEnabled(bool),
     /// Sent by the microphone watcher (`libs::mic_activity`). Runtime only,
@@ -219,7 +218,6 @@ pub(super) struct EngineState {
     /// Another app is using a microphone and the user asked to go quiet then.
     /// Never persisted; starts off and only `SetMicMuted` moves it.
     mic_muted: bool,
-    key_variants: bool,
     keyboard_sound_enabled: bool,
     mouse_sound_enabled: bool,
 }
@@ -317,7 +315,6 @@ impl EngineState {
             mouse_volume: config.mouse_volume,
             sound_enabled: config.enable_sound,
             mic_muted: false,
-            key_variants: config.key_variants,
             keyboard_sound_enabled: config.enable_keyboard_sound,
             mouse_sound_enabled: config.enable_mouse_sound,
         }
@@ -326,7 +323,7 @@ impl EngineState {
     fn handle_key_event(&mut self, code: &str, down: bool) {
         let enabled = should_play(self.sound_enabled, self.mic_muted, self.keyboard_sound_enabled);
         if let Some([start, end]) = keyboard_segment(
-            &mut self.key_map, &mut self.key_pressed, code, down, enabled, self.key_variants
+            &mut self.key_map, &mut self.key_pressed, code, down, enabled
         ) {
             play_segment(
                 &self.stream_handle,
@@ -476,13 +473,12 @@ fn keyboard_segment(
     pressed: &mut HashMap<String, bool>,
     code: &str,
     down: bool,
-    enabled: bool,
-    variants: bool
+    enabled: bool
 ) -> Option<[f32; 2]> {
     if !debounce_press(pressed, code, down) {
         return None;
     }
-    keys.get_mut(code)?.event(down, enabled, variants)
+    keys.get_mut(code)?.event(down, enabled)
 }
 
 /// Looks up the `[start, end]` (ms) pair for a keydown/keyup event from a
@@ -709,7 +705,6 @@ fn handle_command(state: &mut EngineState, event_tx: &Sender<UiEvent>, command: 
         AudioCommand::SetSoundEnabled(enabled) => {
             state.sound_enabled = enabled;
         }
-        AudioCommand::SetKeyVariants(enabled) => state.key_variants = enabled,
         AudioCommand::SetKeyboardSoundEnabled(enabled) => {
             state.keyboard_sound_enabled = enabled;
         }
@@ -1303,7 +1298,7 @@ mod tests {
         let make_key = || KeyPlayback::new(&def, true, 40, 1000).unwrap();
         keys.insert("KeyA".to_string(), make_key());
         let mut event = |keys: &mut HashMap<String, KeyPlayback>, down| {
-            keyboard_segment(keys, &mut pressed, "KeyA", down, true, true)
+            keyboard_segment(keys, &mut pressed, "KeyA", down, true)
         };
         let first = event(&mut keys, true).unwrap();
         assert_eq!(event(&mut keys, true), None);

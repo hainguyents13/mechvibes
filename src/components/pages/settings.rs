@@ -84,7 +84,6 @@ pub fn SettingsPage() -> Element {
     let audio_ctx = use_context::<Arc<AudioContext>>();
 
     // Use computed signals that always reflect current config state
-    let key_variants = use_memo(move || config().key_variants);
     let enable_volume_boost = use_memo(move || config().enable_volume_boost);
     let auto_start = use_memo(move || config().auto_start);
     let start_minimized = use_memo(move || config().start_minimized);
@@ -159,19 +158,6 @@ pub fn SettingsPage() -> Element {
                                   }
                               }),
                           );
-                      }
-                  },
-                }
-                Toggler {
-                  title: strings.settings.key_variants_title.to_string(),
-                  description: Some(strings.settings.key_variants_description.to_string()),
-                  checked: key_variants(),
-                  on_change: {
-                      let update_config = update_config.clone();
-                      let audio_ctx = audio_ctx.clone();
-                      move |enabled: bool| {
-                          update_config(Box::new(move |config| config.key_variants = enabled));
-                          audio_ctx.send(crate::libs::audio::AudioCommand::SetKeyVariants(enabled));
                       }
                   },
                 }
@@ -688,12 +674,10 @@ pub fn SettingsPage() -> Element {
                           // at the old volume until the next restart.
                           audio_ctx.set_sound_enabled(true);
                           audio_ctx.set_volume(1.0);
-                          audio_ctx.send(crate::libs::audio::AudioCommand::SetKeyVariants(true));
                           update_config(
                               Box::new(|config| {
                                   config.volume = 1.0;
                                   config.enable_sound = true;
-                                  config.key_variants = true;
                                   config.enable_volume_boost = false;
                                   config.auto_start = false;
                               }),

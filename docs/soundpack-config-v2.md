@@ -552,14 +552,12 @@ same audio file, in milliseconds. This example gives Space three choices.
 }
 ```
 
-With **Settings → General → Vary key sounds** enabled (the default),
-each press picks uniformly from eligible takes on that key. With four or
+Each press picks uniformly from eligible takes on that key. With four or
 more takes the last two are excluded. With two or three only the last is
 excluded. Two takes necessarily alternate, so include at least four for
 more variety. Holding a key keeps its selection. The release plays the
-second segment of the selected take, if present, even if the setting
-changed while the key was held. Switching the option off selects the base
-timing on subsequent presses. Other keys keep their own histories.
+second segment of the selected take, if present. Other keys keep their
+own histories.
 
 Each alternative needs one or two positive-length segments that start inside the file.
 Ends past EOF are clipped to the last complete frame, just like the base timing.
