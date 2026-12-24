@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **macOS: typing `m` no longer mutes Mechvibes after another app releases the modifier keys.** Some apps, such as computer-use tools, send "release all modifiers" events. Mechvibes read them as Ctrl and Alt being pressed, so the next plain `m` counted as Ctrl+Alt+M. (#232)
+
 ## [3.5.13] - 2026-12-19
 
 ### Changed
