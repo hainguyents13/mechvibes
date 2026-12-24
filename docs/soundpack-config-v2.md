@@ -60,7 +60,7 @@ Each key maps to an object with timing data:
 `timing` is an array of `[start_ms, end_ms]` pairs within the audio file (for `"multi"`, within the key's own file):
 - One segment, `[[45750.0, 45832.0]]`, plays when the key goes down. Releasing the key is silent.
 - Two segments, `[[45750.0, 45832.0], [45832.0, 45914.0]]`, play the first when the key goes down and the second when it comes up.
-- A key with more than two segments plays nothing (`lookup_timing` in `src/libs/audio/engine.rs`).
+- A key with more than two segments in its base `timing` plays nothing. For alternative takes, see [Per-key variants](#per-key-variants).
 - Milliseconds can be floats (e.g., `45750.0`)
 
 A pack converted from the original Mechvibes (V1) gets one segment per key, because its clips were recorded as a single press. The app never cuts a clip into a press half and a release half. The bundled packs have two segments because their files were written that way.
@@ -534,7 +534,41 @@ In a `"single"` pack, a segment that runs past the end of the file is cut at the
 - Use precise timing for realistic sound playback; avoid rounding to whole numbers unnecessarily
 - When creating timing data, measure the audio file's actual sample positions, not just estimates
 
-### Multiple Variants
+### Per-key variants
+
+For a single-file keyboard pack, keep the usual `timing` and add optional
+`variants` on any key with more than one recording. All times refer to the
+same audio file, in milliseconds. This example gives Space three choices.
+
+```json
+{
+  "Space": {
+    "timing": [[0, 60], [70, 115]],
+    "variants": [
+      { "timing": [[130, 189], [200, 249]] },
+      { "timing": [[260, 318], [330, 378]] }
+    ]
+  }
+}
+```
+
+With **Settings → General → Vary key sounds** enabled (the default),
+each press picks uniformly from eligible takes on that key. With four or
+more takes the last two are excluded. With two or three only the last is
+excluded. Two takes necessarily alternate, so include at least four for
+more variety. Holding a key keeps its selection. The release plays the
+second segment of the selected take, if present, even if the setting
+changed while the key was held. Switching the option off selects the base
+timing on subsequent presses. Other keys keep their own histories.
+
+Each alternative needs one or two positive-length segments that start inside the file.
+Ends past EOF are clipped to the last complete frame, just like the base timing.
+The player ignores malformed alternatives, empty slices and duplicate effective press ranges.
+Older players use only the base timing. Mouse and multi-file packs ignore
+variants. The structural validator still checks the base definition, so a
+valid pack can contain skipped alternatives.
+
+### Press and release
 
 If you recorded a separate "press" and "release" sound, list both in the timing array:
 ```json

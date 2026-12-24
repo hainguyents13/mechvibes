@@ -1,4 +1,5 @@
 mod audio_context;
+mod key_playback;
 pub mod soundpack_loader;
 pub mod resampler;
 pub mod engine;

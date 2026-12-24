@@ -48,6 +48,21 @@ impl Default for SoundpackOptions {
     }
 }
 
+/// An additional press, optionally followed by its own release.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct KeyVariant {
+    pub timing: Vec<[f32; 2]>,
+}
+
+// Optional alternatives should never make a previously playable pack silent.
+// Validate numeric ranges later, once the decoded duration is known.
+fn read_variants<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<KeyVariant>, D::Error> {
+    let serde_json::Value::Array(items) = serde_json::Value::deserialize(d)? else {
+        return Ok(Vec::new());
+    };
+    Ok(items.into_iter().filter_map(|item| serde_json::from_value(item).ok()).collect())
+}
+
 // Key definition structure for V2 format
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct KeyDefinition {
@@ -56,6 +71,8 @@ pub struct KeyDefinition {
     pub timing: Vec<[f32; 2]>, // Array of [start_ms, end_ms] pairs
     #[serde(default)]
     pub audio_file: Option<String>, // For "multi" definition method
+    #[serde(default, deserialize_with = "read_variants", skip_serializing_if = "Vec::is_empty")]
+    pub variants: Vec<KeyVariant>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

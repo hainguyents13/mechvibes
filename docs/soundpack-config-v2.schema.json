@@ -83,7 +83,13 @@
           {
             "type": "object",
             "required": ["timing"],
-            "properties": { "timing": { "$ref": "#/$defs/timingList" } }
+            "properties": {
+              "timing": { "$ref": "#/$defs/timingList" },
+              "variants": {
+                "description": "Optional extra takes for single-file keyboard packs. Each object has a timing list with a press and an optional release. Playback ignores invalid alternatives.",
+                "examples": [[{ "timing": [[130, 189], [200, 249]] }]]
+              }
+            }
           }
         ]
       }
