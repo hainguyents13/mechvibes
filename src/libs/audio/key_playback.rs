@@ -95,7 +95,7 @@ impl KeyPlayback {
 
     /// Called only for debounced transitions. A release consumes the exact
     /// selection made on press, even when another key was played in between.
-    pub(super) fn event(&mut self, down: bool, enabled: bool, variants: bool) -> Option<Segment> {
+    pub(super) fn event(&mut self, down: bool, enabled: bool) -> Option<Segment> {
         if !down {
             return self.pending_release.take().filter(|_| enabled);
         }
@@ -106,15 +106,15 @@ impl KeyPlayback {
         let n = self.takes.len();
         // With three takes, excluding two would force a repeating ABC loop.
         // For larger pools skip both recent indices without retrying a draw.
-        let index = match (variants, n, self.last, self.previous) {
-            (false, _, _, _) | (_, 1, _, _) => 0,
-            (_, _, None, _) => rand::random_range(0..n),
-            (_, 4.., Some(a), Some(b)) if a != b => {
+        let index = match (n, self.last, self.previous) {
+            (1, _, _) => 0,
+            (_, None, _) => rand::random_range(0..n),
+            (4.., Some(a), Some(b)) if a != b => {
                 let draw = rand::random_range(0..n - 2);
                 let draw = draw + usize::from(draw >= a.min(b));
                 draw + usize::from(draw >= a.max(b))
             }
-            (_, _, Some(last), _) => {
+            (_, Some(last), _) => {
                 let draw = rand::random_range(0..n - 1);
                 draw + usize::from(draw >= last)
             }
@@ -143,10 +143,10 @@ mod tests {
         let mut press = key(r#"{"timing":[[0,20]]}"#, true);
         let mut both = key(r#"{"timing":[[0,20],[20,40]]}"#, true);
         for _ in 0..3 {
-            assert_eq!(press.event(true, true, true), Some([0., 20.]));
-            assert_eq!(press.event(false, true, true), None);
-            assert_eq!(both.event(true, true, true), Some([0., 20.]));
-            assert_eq!(both.event(false, true, true), Some([20., 40.]));
+            assert_eq!(press.event(true, true), Some([0., 20.]));
+            assert_eq!(press.event(false, true), None);
+            assert_eq!(both.event(true, true), Some([0., 20.]));
+            assert_eq!(both.event(false, true), Some([20., 40.]));
         }
     }
 
@@ -163,8 +163,8 @@ mod tests {
         assert_eq!(a.takes.len(), 3);
         let (mut last_a, mut last_b) = (None, None);
         for _ in 0..1000 {
-            let pa = a.event(true, true, true).unwrap();
-            let pb = b.event(true, true, true).unwrap();
+            let pa = a.event(true, true).unwrap();
+            let pb = b.event(true, true).unwrap();
             assert_ne!(Some(pa), last_a);
             assert_ne!(Some(pb), last_b);
             last_a = Some(pa);
@@ -175,9 +175,9 @@ mod tests {
                 40 => None,
                 _ => panic!("wrong key"),
             };
-            assert_eq!(a.event(false, true, true), expected);
-            assert_eq!(b.event(false, true, true), Some([pb[1], pb[1] + 10.]));
-            assert_eq!(b.event(false, true, true), None);
+            assert_eq!(a.event(false, true), expected);
+            assert_eq!(b.event(false, true), Some([pb[1], pb[1] + 10.]));
+            assert_eq!(b.event(false, true), None);
         }
     }
 
@@ -207,11 +207,13 @@ mod tests {
             true,
         );
         assert_eq!(k.takes.len(), 2);
-        // Force base first, then the only other take.
-        assert_eq!(k.event(true, true, false), Some([0., 10.]));
-        assert_eq!(k.event(false, true, true), None);
-        let press = k.event(true, true, true).unwrap();
-        let release = k.event(false, true, true).unwrap();
+        // Two takes alternate, so the variant comes up within two presses.
+        let mut press = k.event(true, true).unwrap();
+        if press == [0., 10.] {
+            assert_eq!(k.event(false, true), None);
+            press = k.event(true, true).unwrap();
+        }
+        let release = k.event(false, true).unwrap();
         assert_eq!(clipped_frames(press, 1000, 100), Some([10, 100]));
         assert_eq!(clipped_frames(release, 1000, 100), Some([88, 100]));
     }
@@ -252,26 +254,10 @@ mod tests {
         );
         let mut recent = [None, None];
         for _ in 0..1000 {
-            let press = k.event(true, true, true);
+            let press = k.event(true, true);
             assert!(!recent.contains(&press));
             recent = [recent[1], press];
-            assert_eq!(k.event(false, true, true), None);
-        }
-    }
-
-    #[test]
-    fn changing_mode_while_held_keeps_the_matching_release() {
-        let mut k = key(
-            r#"{"timing":[[0,10],[10,20]],"variants":[{"timing":[[20,30],[30,40]]}]}"#,
-            true,
-        );
-        assert_eq!(k.event(true, true, false), Some([0., 10.]));
-        assert_eq!(k.event(false, true, true), Some([10., 20.]));
-        assert_eq!(k.event(true, true, true), Some([20., 30.]));
-        assert_eq!(k.event(false, true, false), Some([30., 40.]));
-        for _ in 0..3 {
-            assert_eq!(k.event(true, true, false), Some([0., 10.]));
-            assert_eq!(k.event(false, true, false), Some([10., 20.]));
+            assert_eq!(k.event(false, true), None);
         }
     }
 
@@ -279,12 +265,12 @@ mod tests {
     fn no_orphan_release_after_mute_or_pack_switch() {
         let json = r#"{"timing":[[0,10],[10,20]]}"#;
         let mut k = key(json, true);
-        assert_eq!(k.event(true, false, true), None);
-        assert_eq!(k.event(false, true, true), None);
-        assert!(k.event(true, true, true).is_some());
-        assert_eq!(k.event(false, false, true), None);
-        assert!(k.event(true, true, true).is_some());
+        assert_eq!(k.event(true, false), None);
+        assert_eq!(k.event(false, true), None);
+        assert!(k.event(true, true).is_some());
+        assert_eq!(k.event(false, false), None);
+        assert!(k.event(true, true).is_some());
         k = key(json, true);
-        assert_eq!(k.event(false, true, true), None);
+        assert_eq!(k.event(false, true), None);
     }
 }
