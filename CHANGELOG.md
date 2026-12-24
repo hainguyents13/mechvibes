@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **macOS: typing `m` no longer mutes Mechvibes after another app releases the modifier keys.** Some apps, such as computer-use tools, send "release all modifiers" events. Mechvibes read them as Ctrl and Alt being pressed, so the next plain `m` counted as Ctrl+Alt+M. (#232)
+- **macOS: the right Ctrl key works.** It made no sound while another app was in front, and Ctrl+Alt+M ignored it. The Option and Command keys on both sides now also make a sound while the Mechvibes window is in front.
 
 ## [3.5.13] - 2026-12-19
 

@@ -211,7 +211,8 @@ assets = [
 # - wraps rdev's TIS* API calls in dispatch::Queue::main().exec_sync() to fix
 #   EXC_BREAKPOINT crash on macOS Sequoia+ (HIToolbox requires main queue);
 # - tells a modifier press from a release by the key's own flag bits
-#   (patches/rdev/src/macos/modifiers.rs).
-# Remove this once rdev publishes a release with both fixes.
+#   (patches/rdev/src/macos/modifiers.rs);
+# - reports key code 62 as right Ctrl instead of an unknown key.
+# Remove this once rdev publishes a release with all of these fixes.
 [patch.crates-io]
 rdev = { path = "patches/rdev" }
