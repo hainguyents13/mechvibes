@@ -1146,25 +1146,21 @@ mod tests {
     }
 
     #[test]
-    fn every_built_in_mouse_pack_has_a_short_scroll_sound() {
-        // The bundled mouse packs used to define only the two primary buttons,
-        // so scrolling was silent with all of them. Each now carries a short
-        // slice of its own audio for both wheel directions: one window, since
-        // the wheel has no release, and short enough to read as a tick rather
-        // than a full click.
+    fn built_in_mouse_packs_are_silent_on_scroll() {
+        // A scroll tick cut from a pack's own click audio reads as a stray
+        // click, so the bundled packs leave both wheel codes undefined. Their
+        // clicks must stay.
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("soundpacks/mouse");
         for pack in ["chat", "ping", "vibrate", "wooden"] {
             let path = root.join(pack).join("config.json");
             let content = std::fs::read_to_string(&path).expect("built-in pack config");
             let soundpack: SoundPack = serde_json::from_str(&content).expect("valid pack config");
-            for code in ["MouseWheelUp", "MouseWheelDown"] {
-                let definition = soundpack.definitions
-                    .get(code)
-                    .unwrap_or_else(|| panic!("{pack} has no {code}"));
-                assert_eq!(definition.timing.len(), 1, "{pack} {code} is press-only");
-                let [start, end] = definition.timing[0];
-                assert!(end > start, "{pack} {code} window is empty");
-                assert!(end - start <= 30.0, "{pack} {code} should be a short tick");
+            assert!(
+                !definitions_have_wheel_sound(soundpack.definitions.keys().map(String::as_str)),
+                "{pack} must not play on scroll"
+            );
+            for code in ["MouseLeft", "MouseRight"] {
+                assert!(soundpack.definitions.contains_key(code), "{pack} has no {code}");
             }
         }
     }

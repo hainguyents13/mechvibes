@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Scrolling is silent again with the built-in mouse packs.** The scroll sound added to Chat, Ping, Vibrate and Wooden in 3.5.13 came from their click sounds, so scrolling sounded like clicking. Clicks sound the same as before, and a custom pack with its own scroll sound still plays it. (#233)
 - **macOS: typing `m` no longer mutes Mechvibes after another app releases the modifier keys.** Some apps, such as computer-use tools, send "release all modifiers" events. Mechvibes read them as Ctrl and Alt being pressed, so the next plain `m` counted as Ctrl+Alt+M. (#232)
 - **macOS: the right Ctrl key works.** It made no sound while another app was in front, and Ctrl+Alt+M ignored it. The Option and Command keys on both sides now also make a sound while the Mechvibes window is in front.
 

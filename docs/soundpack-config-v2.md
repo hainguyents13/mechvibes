@@ -293,7 +293,7 @@ worse than silence. So a pack that wants wheel, wheel-click or extra-button
 sounds has to define them; a pack that defines only `MouseLeft`/`MouseRight`
 simply stays silent for the rest. The mouse pack picker on Home says so under
 the selected pack when it has no wheel sound. The built-in mouse packs define
-both wheel codes with a short slice of their own audio.
+only the left and right buttons, so they are silent on scroll.
 
 Define a mouse sound by adding its timing entry to `definitions`:
 
