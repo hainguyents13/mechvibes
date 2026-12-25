@@ -3,7 +3,8 @@
 //! Scope is deliberately tiny: one launch ping per app start, carrying only
 //! the OS, the app version and the locale. That is enough to answer "how many
 //! people use this, on what" and nothing else. No keystrokes, no soundpack
-//! names, no file paths, no identifier of any kind.
+//! names, no file paths, no identifier of any kind. The weekly feature stats,
+//! which need the user's yes first, are in `utils::feature_stats`.
 //!
 //! Wire contract, agreed with the website's `POST /api/app/launch`:
 //! - Body is one JSON object: `os`, `osVersion`, `appVersion`, `locale`,
@@ -144,7 +145,12 @@ fn locale() -> String {
     String::new()
 }
 
-/// Builds the one ping this app sends. Pure and side-effect free so the
+/// How the launch ping names the app that sent it.
+fn launch_user_agent() -> String {
+    format!("{}/{}", APP_NAME, APP_VERSION)
+}
+
+/// Builds the launch ping. Pure and side-effect free so the
 /// payload shape can be asserted in tests without touching the network.
 fn build_launch() -> Launch {
     Launch {
@@ -159,17 +165,17 @@ fn build_launch() -> Launch {
 /// Performs the blocking POST. Returns the HTTP status so callers and
 /// integration tests can assert on it; every error is mapped to a string and
 /// nothing is ever propagated to the user.
-fn send_blocking(url: &str, launch: &Launch) -> Result<u16, String> {
+pub(super) fn send_blocking(url: &str, body: &impl Serialize, user_agent: &str) -> Result<u16, String> {
     let client = reqwest::blocking::Client
         ::builder()
         .timeout(REQUEST_TIMEOUT)
-        .user_agent(format!("{}/{}", APP_NAME, APP_VERSION))
+        .user_agent(user_agent)
         .build()
         .map_err(|e| e.to_string())?;
 
     let response = client
         .post(url)
-        .json(launch)
+        .json(body)
         .send()
         .map_err(|e| e.to_string())?;
 
@@ -227,7 +233,7 @@ pub fn report_app_started(telemetry_enabled: bool) {
         ::new()
         .name("telemetry".to_string())
         .spawn(|| {
-            match send_blocking(&launch_url(), &build_launch()) {
+            match send_blocking(&launch_url(), &build_launch(), &launch_user_agent()) {
                 Ok(status) => {
                     crate::debug_print!("📊 Telemetry launch -> HTTP {}", status);
                 }
@@ -320,7 +326,7 @@ mod live_tests {
         assert!(!launch.os_version.is_empty(), "OS version must resolve on this host");
         assert!(!launch.locale.is_empty(), "locale must resolve on this host");
 
-        let status = send_blocking(&launch_url(), &launch).expect("request must complete");
+        let status = send_blocking(&launch_url(), &launch, &launch_user_agent()).expect("request must complete");
         println!("-> HTTP {status}");
         assert_eq!(status, 204, "the website must accept the ping this app actually builds");
     }

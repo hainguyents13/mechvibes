@@ -556,6 +556,15 @@ Keyboard events with NULL source device (`hDevice`) are dropped before transmiss
 - Fire-and-forget on a background thread with a short timeout; network errors are swallowed. Never touches the engine loop, input worker, or UI poll loop.
 - Config-race warning: the sender must never hold a loaded `AppConfig` across an await and save it back (see Common Pitfalls).
 
+### Weekly feature stats
+
+`src/utils/feature_stats.rs` posts which features an install uses to `POST {LIBRARY_BASE_URL}/api/app/features` (`{ "debug": bool, "features": { ... } }`), at most once per week counted from Monday UTC. The `Features` struct is the field list; the values are fixed words, never names or IDs.
+
+- Needs both `AppConfig::enable_telemetry` and `AppConfig::feature_stats == Share`. The question is a card on Home (`src/components/feature_stats.rs`), the answer can be changed in Settings > Privacy. Until then nothing is sent or written, and a no deletes the local file.
+- One thread looks once a minute. Settings are read when the report is made; a Mood sound counts once it was heard at two looks in a row. `feature-stats.json` holds the last finished week and the sounds heard since. It is not in `config.json` because every config write redraws the window.
+- The week the user pressed Share is never reported. 2xx and 4xx (not 429) end the week; anything else is retried after an hour.
+- **Adding a field or value** (a language or a Mood sound too): the website drops what it does not know, so add it to the website's list and privacy page first, then release the app.
+
 ## Dependency Overview
 
 **Key crates (from `Cargo.toml`):**

@@ -22,6 +22,8 @@ zone! {
         unknown: "Unknown", "未知", "Desconocido", "Bilinmiyor",
         error: "Error", "错误", "Error", "Hata",
         undo: "Undo", "撤销", "Deshacer", "Geri al",
+        // The link next to both places that ask about weekly feature stats.
+        see_everything_it_sends: "See everything it sends", "查看它发送的全部内容", "Ver todo lo que envía", "Gönderilen her şeyi gör",
         // The fill controls: a shape is either a solid colour or an image, and
         // the same two words label that choice on every screen that has one.
         color: "Color", "颜色", "Color", "Renk",

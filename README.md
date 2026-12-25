@@ -139,20 +139,28 @@ Packs made for the original Mechvibes (V1) are converted automatically when they
 
 ## Privacy and telemetry
 
-Mechvibes sends one anonymous ping per launch to track rough usage.
+Mechvibes sends one anonymous ping per launch to track rough usage. If you say yes, it also sends once a week which features you use.
 
 **What is sent (once per launch):**
 - OS name and version
 - App version
 - Your system language (locale)
 
+**What is sent once a week, only after you press Share:**
+- Whether you listened to Mood, and which built-in sounds (a sound you added is only sent as "custom")
+- Whether your keyboard and mouse sounds are off, the default, another built-in pack or one you added, never the pack's name
+- The kind of theme you use, and whether your own theme has a logo or background
+- Which settings are on: starred packs, volume boost, floating dock, on-screen keyboard sounds (Windows), muting while the microphone is in use, a chosen output device, chosen keyboards or mice, language, how the app starts, and whether Mood goes quiet when you mute the app
+
+Home asks once, and nothing about features is recorded or sent before you press **Share**. The first report goes out the week after. Change your answer anytime in Settings > Privacy. The [privacy page](https://mechvibes.com/privacy#desktop-app-features) lists everything it sends.
+
 **What is never sent:**
 - Keystrokes, mouse clicks, or any input data
-- Sound pack names or usage
-- File paths or personal data
+- Sound pack names, the names of sounds or themes you added, or device names
+- File names, file paths or personal data
 - IP-derived identity or persistent identifiers
 
-The ping goes to [mechvibes.com](https://mechvibes.com), which only adds it to a daily count by OS, app version, language and country (worked out from your connection and not stored). Your IP address is not kept. **Opt out** anytime in Settings > Privacy > "Share anonymous usage stats". On Windows the installer shows this before it installs anything, with the same checkbox, so you can turn it off before the first start.
+The ping goes to [mechvibes.com](https://mechvibes.com), which only adds it to a daily count by OS, app version, language and country (worked out from your connection and not stored). Each answer in a weekly report is added to its own daily total, so your answers are not kept together. Your IP address is not kept. **Opt out** of both anytime in Settings > Privacy > "Share anonymous usage stats". On Windows the installer shows this before it installs anything, with the same checkbox, so you can turn it off before the first start.
 
 Mechvibes also checks GitHub for a new version once a day. That check sends nothing about you.
 

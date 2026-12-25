@@ -42,6 +42,8 @@
 /// `Language` itself. That is mechanical and the compiler stops at every line
 /// that is missing a column; it is the price of seeing all translations of a key
 /// on one line while writing them.
+/// The website also has to accept the language's tag in the weekly feature
+/// stats, see `utils/feature_stats/tests.rs`.
 macro_rules! zone {
     (
         $( #[$meta:meta] )*

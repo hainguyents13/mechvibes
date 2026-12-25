@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Help decide what to improve, if you want to.** Home asks once if Mechvibes may send which features you use, such as Mood and its sounds, and which settings are on, once a week. Nothing about features is recorded or sent unless you press **Share**, and it never sends keystrokes, file names, sound pack names, device names or any ID. Change your answer in Settings > Privacy. If you already turned usage stats off, Mechvibes does not ask.
+
 ### Fixed
 
 - **Scrolling is silent again with the built-in mouse packs.** The scroll sound added to Chat, Ping, Vibrate and Wooden in 3.5.13 came from their click sounds, so scrolling sounded like clicking. Clicks sound the same as before, and a custom pack with its own scroll sound still plays it. (#233)

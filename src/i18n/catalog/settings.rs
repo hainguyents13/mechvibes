@@ -80,7 +80,11 @@ zone! {
 
         // ----- Privacy -----
         telemetry_title: "Share anonymous usage stats", "共享匿名使用统计", "Compartir estadísticas de uso anónimas", "Anonim kullanım istatistiklerini paylaş",
-        telemetry_description: "Sends one anonymous ping when the app starts, with your OS and its version, the app version and your system language. Never your keystrokes or any personal data.", "应用启动时发送一次匿名 ping，仅包含你的操作系统及其版本、应用版本和系统语言。绝不包含你的按键或个人数据。", "Envía un ping anónimo al iniciar la app, solo con tu sistema operativo y su versión, la versión de la app y el idioma del sistema. Nunca tus pulsaciones ni datos personales.", "Uygulama açıldığında işletim sisteminizi, işletim sistemi sürümünü, uygulama sürümünü ve sistem dilinizi içeren tek bir anonim bildirim gönderir. Tuş vuruşlarınız ve kişisel verileriniz asla gönderilmez.",
+        telemetry_description: "Sends one anonymous message when the app starts, with your OS and its version, the app version and your system language. If you agree, it also sends which features you use, once a week. Never your keystrokes, file names or any personal data.", "应用启动时发送一条匿名消息，包含你的操作系统及其版本、应用版本和系统语言。如果你同意，还会每周发送一次你使用了哪些功能。绝不包含你的按键、文件名或任何个人数据。", "Envía un mensaje anónimo al iniciar la app, con tu sistema operativo y su versión, la versión de la app y el idioma del sistema. Si aceptas, también envía qué funciones usas, una vez por semana. Nunca tus pulsaciones, nombres de archivos ni datos personales.", "Uygulama açıldığında işletim sisteminizi ve sürümünü, uygulama sürümünü ve sistem dilinizi içeren tek bir anonim mesaj gönderir. Kabul ederseniz haftada bir kez hangi özellikleri kullandığınızı da gönderir. Tuş vuruşlarınız, dosya adları ve kişisel verileriniz asla gönderilmez.",
+        feature_stats_on: "Weekly feature stats: On", "每周功能统计：已开启", "Estadísticas semanales de funciones: activadas", "Haftalık özellik istatistikleri: Açık",
+        feature_stats_off: "Weekly feature stats: Off", "每周功能统计：已关闭", "Estadísticas semanales de funciones: desactivadas", "Haftalık özellik istatistikleri: Kapalı",
+        feature_stats_turn_on: "Turn on", "开启", "Activar", "Aç",
+        feature_stats_turn_off: "Turn off", "关闭", "Desactivar", "Kapat",
 
         // ----- Danger zone -----
         danger_zone_body: "Reset all settings to their default values. This action cannot be undone.", "将所有设置恢复为默认值。此操作无法撤销。", "Restablece todos los ajustes a sus valores predeterminados. Esta acción no se puede deshacer.", "Tüm ayarları varsayılan değerlerine döndürür. Bu işlem geri alınamaz.",
@@ -185,8 +189,12 @@ mod tests {
             (
                 "telemetry_description",
                 EN.telemetry_description,
-                "Sends one anonymous ping when the app starts, with your OS and its version, the app version and your system language. Never your keystrokes or any personal data.",
+                "Sends one anonymous message when the app starts, with your OS and its version, the app version and your system language. If you agree, it also sends which features you use, once a week. Never your keystrokes, file names or any personal data.",
             ),
+            ("feature_stats_on", EN.feature_stats_on, "Weekly feature stats: On"),
+            ("feature_stats_off", EN.feature_stats_off, "Weekly feature stats: Off"),
+            ("feature_stats_turn_on", EN.feature_stats_turn_on, "Turn on"),
+            ("feature_stats_turn_off", EN.feature_stats_turn_off, "Turn off"),
             (
                 "danger_zone_body",
                 EN.danger_zone_body,

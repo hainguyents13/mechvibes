@@ -330,8 +330,9 @@ begin
   end;
 end;
 
-// The opt-out for the anonymous launch ping, under the privacy text on the
-// "Information" page. Ticked unless the app is already set not to send it, so
+// The switch for all usage stats, under the privacy text on the "Information"
+// page. A tick is no yes to the weekly feature stats: the app asks about those
+// itself. Ticked unless the app is already set not to send it, so
 // a reinstall shows the setting the user has now.
 var
   TelemetryCheckBox: TNewCheckBox;
@@ -359,7 +360,7 @@ begin
   Memo := WizardForm.InfoBeforeMemo;
   TelemetryCheckBox := TNewCheckBox.Create(WizardForm);
   TelemetryCheckBox.Parent := Page;
-  TelemetryCheckBox.Caption := 'Share anonymous usage stats (OS, app version and language, once per start)';
+  TelemetryCheckBox.Caption := 'Share anonymous usage stats (you can change this later in Settings)';
   TelemetryCheckBox.Left := Memo.Left;
   TelemetryCheckBox.Width := Memo.Width;
   TelemetryCheckBox.Height := ScaleY(17);

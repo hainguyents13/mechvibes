@@ -3,6 +3,7 @@ pub mod customize;
 pub mod debug_log_viewer;
 pub mod device_selector;
 pub mod dock;
+pub mod feature_stats;
 pub mod header;
 pub mod logo;
 pub mod pages;
