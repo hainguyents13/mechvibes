@@ -16,16 +16,6 @@
                 [528.0, 570.0],
                 [782.0, 806.0]
             ]
-        },
-        "MouseWheelUp": {
-            "timing": [
-                [783.0, 795.0]
-            ]
-        },
-        "MouseWheelDown": {
-            "timing": [
-                [783.0, 795.0]
-            ]
         }
     },
     "id": "mouse-wooden",
