@@ -291,9 +291,8 @@ Three limits are worth knowing before you build a pack around these codes:
 does not substitute another sound: a wheel that sounds like the left click is
 worse than silence. So a pack that wants wheel, wheel-click or extra-button
 sounds has to define them; a pack that defines only `MouseLeft`/`MouseRight`
-simply stays silent for the rest. The mouse pack picker on Home says so under
-the selected pack when it has no wheel sound. The built-in mouse packs define
-only the left and right buttons, so they are silent on scroll.
+simply stays silent for the rest. The built-in mouse packs define only the left
+and right buttons, so they are silent on scroll.
 
 Define a mouse sound by adding its timing entry to `definitions`:
 
