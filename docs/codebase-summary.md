@@ -563,7 +563,7 @@ Keyboard events with NULL source device (`hDevice`) are dropped before transmiss
 - Needs both `AppConfig::enable_telemetry` and `AppConfig::feature_stats == Share`. The question is a card on Home (`src/components/feature_stats.rs`), the answer can be changed in Settings > Privacy. Until then nothing is sent or written, and a no deletes the local file.
 - One thread looks once a minute. Settings are read when the report is made; a Mood sound counts once it was heard at two looks in a row. `feature-stats.json` holds the last finished week and the sounds heard since. It is not in `config.json` because every config write redraws the window.
 - The week the user pressed Share is never reported. 2xx and 4xx (not 429) end the week; anything else is retried after an hour.
-- **Adding a field or value** (a language or a Mood sound too): the website drops what it does not know, so add it to the website's list and privacy page first, then release the app.
+- **Adding a field or value** (a Mood sound too): the website drops what it does not know, so add it to the website's list and privacy page first, then release the app. A new app language needs no website change to ship, but is only counted once it is on that list.
 
 ## Dependency Overview
 

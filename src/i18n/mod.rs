@@ -44,6 +44,10 @@ impl Language {
     /// fails to compile in [`Language::tag`], [`Language::native_label`] and
     /// [`strings::for_language`], and this list is the one place left to update
     /// by hand (`the_selector_lists_every_language` fails if you forget).
+    ///
+    /// A new language should also be added to the website's list for the weekly
+    /// feature stats (`src/lib/appFeatures.sample.json` in its repository), so
+    /// it gets counted. Until then the website drops it; nothing breaks here.
     pub const ALL: [Language; 4] = [Language::En, Language::Zh, Language::Es, Language::Tr];
 
     /// The identifier used in `config.json` and in the telemetry payload.

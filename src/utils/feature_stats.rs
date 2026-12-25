@@ -18,7 +18,8 @@
 //! object with `debug` and `features`. A field that does not apply is left out.
 //! Any 2xx or 4xx other than 429 ends the week; anything else is tried again
 //! after an hour. A new field or value goes on the website's list and its
-//! privacy page before an app that sends it is released.
+//! privacy page before an app that sends it is released. A new app language can
+//! follow later: the website drops it until it is listed.
 //!
 //! Threading: the minute loop runs on its own thread, and the blocking request
 //! is made without holding the lock the UI takes when the answer changes.
