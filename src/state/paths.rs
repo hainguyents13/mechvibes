@@ -490,6 +490,13 @@ pub mod data {
         get_writable_data_dir().join("saved_themes.json")
     }
 
+    /// What the next weekly feature report needs, kept only after the user
+    /// pressed Share (`utils::feature_stats`). Apart from the config, whose
+    /// every write redraws the window.
+    pub fn feature_stats_json() -> PathBuf {
+        get_writable_data_dir().join("feature-stats.json")
+    }
+
     /// The images this copy of Mechvibes saved into the images folder, which
     /// every copy on the machine shares
     pub fn owned_images_json() -> PathBuf {

@@ -644,6 +644,16 @@ impl AmbiancePlayerState {
         self.is_playing && !self.is_muted && !self.silenced
     }
 
+    /// The active sounds that can be heard right now. A sound turned all the
+    /// way down is not one of them.
+    pub fn audible_sounds(&self) -> impl Iterator<Item = &AmbianceSound> {
+        let volumes = if self.is_audible() { self.effective_volumes() } else { Vec::new() };
+        volumes
+            .into_iter()
+            .filter(|(_, volume)| *volume > 0.0)
+            .filter_map(|(sound_id, _)| self.get_sound_by_id(&sound_id))
+    }
+
     /// Toggle a sound on/off, tell the engine, and save the change.
     pub fn toggle_sound(&mut self, sound_id: String) {
         send_engine_commands(self.toggle_sound_commands(sound_id));

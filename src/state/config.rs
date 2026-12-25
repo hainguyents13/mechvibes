@@ -200,6 +200,20 @@ pub struct AppConfig {
     /// would silently opt the user out on upgrade from a config predating it.
     #[serde(default = "default_true")]
     pub enable_telemetry: bool,
+    /// The answer to "Help decide what to improve?" on Home. Weekly feature
+    /// stats need both this and `enable_telemetry` (`utils::feature_stats`).
+    pub feature_stats: FeatureStatsChoice,
+}
+
+/// Whether the user agreed to send weekly feature stats. A missing or damaged
+/// value reads as not answered, which sends nothing and asks again.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FeatureStatsChoice {
+    #[default]
+    Unanswered,
+    Share,
+    NoThanks,
 }
 
 /// A sound the user added to Mood from a file of their own.
@@ -364,6 +378,7 @@ impl AppConfig {
             && self.play_on_screen_keyboard == other.play_on_screen_keyboard
             && self.auto_update == other.auto_update
             && self.enable_telemetry == other.enable_telemetry
+            && self.feature_stats == other.feature_stats
     }
 
     pub fn load() -> Self {
@@ -553,6 +568,7 @@ impl Default for AppConfig {
             play_on_screen_keyboard: false,
             auto_update: AutoUpdateConfig::default(), // Default auto-update settings
             enable_telemetry: true, // Opt-out: on by default, disclosed in README and Settings
+            feature_stats: FeatureStatsChoice::Unanswered, // Opt-in: nothing is sent until the user presses Share
         }
     }
 }
@@ -988,6 +1004,25 @@ mod tests {
         assert!(restored.enable_telemetry, "the opt-out default must survive a damaged value");
     }
 
+    /// Feature stats are opt-in: only a stored "share" is a yes. A config from
+    /// before the question, and a damaged answer, both read as not answered.
+    #[test]
+    fn only_a_stored_share_agrees_to_feature_stats() {
+        let mut value = serde_json::to_value(AppConfig::default()).expect("config serializes");
+        value.as_object_mut().expect("config is a json object").remove("feature_stats");
+        let old = parse_lenient(&value.to_string()).expect("an older config still loads");
+        assert_eq!(old.feature_stats, FeatureStatsChoice::Unanswered);
+
+        for damaged in [serde_json::json!(true), serde_json::json!("yes"), serde_json::Value::Null] {
+            let document = config_json_with(&[("feature_stats", damaged)]);
+            let restored = parse_lenient(&document).expect("a damaged answer must not fail the document");
+            assert_eq!(restored.feature_stats, FeatureStatsChoice::Unanswered);
+        }
+
+        let document = config_json_with(&[("feature_stats", serde_json::json!("share"))]);
+        assert_eq!(parse_lenient(&document).unwrap().feature_stats, FeatureStatsChoice::Share);
+    }
+
     /// The destructive case the fix targets: a document too damaged to parse
     /// at all. The user's bytes must end up in `.corrupt`, and the original
     /// path must not still hold them - it is replaced by a fresh default.
@@ -1146,6 +1181,7 @@ mod tests {
                 json!([{ "id": "custom-0123456789abcdef0123456789abcdef", "name": "Lofi", "file_name": "sound-0123456789abcdef0123456789abcdef.mp3" }]),
             ),
             ("active_theme_id", json!("starter:retro-beige")),
+            ("feature_stats", json!("share")),
             ("auto_update", auto_update),
         ]);
 

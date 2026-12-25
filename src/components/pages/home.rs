@@ -125,6 +125,7 @@ pub fn HomePage(audio_ctx: Arc<AudioContext>) -> Element {
 
     rsx! {
       div { class: "flex flex-col gap-10 px-3 pb-0",
+        crate::components::feature_stats::FeatureStatsCard {}
         div { class: "mb-2 mt-4",
           // Mechvibes logo with animated press effect
           Logo {}

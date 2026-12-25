@@ -301,6 +301,10 @@ fn main() {
     }
     utils::telemetry::report_app_started(state::config_writer::current().enable_telemetry);
 
+    // The weekly feature stats, which send and record nothing until the user
+    // presses Share.
+    utils::feature_stats::start();
+
     // Initialize ambiance player
     state::ambiance::initialize_global_ambiance_player();
     debug_print!("🎵 Ambiance player initialized");

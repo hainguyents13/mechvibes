@@ -614,9 +614,11 @@ pub fn SettingsPage() -> Element {
                                   config.enable_telemetry = new_value;
                               }),
                           );
+                          crate::utils::feature_stats::settings_changed();
                       }
                   },
                 }
+                crate::components::feature_stats::FeatureStatsStatus {}
               }
             },
           }

@@ -7,6 +7,7 @@ pub mod custom_images;
 pub mod data;
 pub mod deep_link;
 pub mod delay;
+pub mod feature_stats;
 pub mod legacy_migration;
 pub mod library_client;
 pub mod log_buffer;

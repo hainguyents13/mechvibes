@@ -33,6 +33,14 @@ zone! {
         sound_pack_editor: "Sound pack editor", "音效包编辑器", "Editor de paquetes de sonido", "Ses paketi düzenleyicisi",
         editor_open: "Open", "打开", "Abrir", "Aç",
 
+        // ----- The weekly feature stats question -----
+        // What the user agrees to: every language has to name the same data and
+        // the same exclusions as the English text.
+        feature_stats_title: "Help decide what to improve?", "帮助我们决定改进什么？", "¿Ayudas a decidir qué mejorar?", "Neyi geliştireceğimize karar vermemize yardımcı olur musunuz?",
+        feature_stats_body: "Once a week, Mechvibes can send which features you use, such as Mood and its sounds, and which settings are on. It never sends your keystrokes, file names, sound pack names, device names or any ID.", "Mechvibes 可以每周发送一次你使用了哪些功能（例如“氛围”及其声音）以及开启了哪些设置。绝不发送你的按键、文件名、音效包名称、设备名称或任何 ID。", "Una vez por semana, Mechvibes puede enviar qué funciones usas, como Ambiente y sus sonidos, y qué ajustes están activados. Nunca envía tus pulsaciones, nombres de archivos, nombres de paquetes de sonido, nombres de dispositivos ni ningún ID.", "Mechvibes haftada bir kez, Ortam ve sesleri gibi hangi özellikleri kullandığınızı ve hangi ayarların açık olduğunu gönderebilir. Tuş vuruşlarınızı, dosya adlarını, ses paketi adlarını, cihaz adlarını veya herhangi bir kimliği asla göndermez.",
+        feature_stats_no_thanks: "No thanks", "不用了", "No, gracias", "Hayır, teşekkürler",
+        feature_stats_share: "Share", "共享", "Compartir", "Paylaş",
+
         // ----- The update banner -----
         update_now: "Update now", "立即更新", "Actualizar ahora", "Şimdi güncelle",
         update_downloading: "Downloading new version...", "正在下载新版本…", "Descargando la nueva versión…", "Yeni sürüm indiriliyor...",
@@ -91,6 +99,14 @@ mod tests {
             ("enable_all_sounds", EN.enable_all_sounds, "Enable all sounds"),
             ("sound_pack_editor", EN.sound_pack_editor, "Sound pack editor"),
             ("editor_open", EN.editor_open, "Open"),
+            ("feature_stats_title", EN.feature_stats_title, "Help decide what to improve?"),
+            (
+                "feature_stats_body",
+                EN.feature_stats_body,
+                "Once a week, Mechvibes can send which features you use, such as Mood and its sounds, and which settings are on. It never sends your keystrokes, file names, sound pack names, device names or any ID.",
+            ),
+            ("feature_stats_no_thanks", EN.feature_stats_no_thanks, "No thanks"),
+            ("feature_stats_share", EN.feature_stats_share, "Share"),
             ("update_now", EN.update_now, "Update now"),
             ("update_downloading", EN.update_downloading, "Downloading new version..."),
             ("update_installing", EN.update_installing, "Installing..."),

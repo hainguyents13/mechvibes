@@ -1,0 +1,207 @@
+{
+  "endpoint": "/api/app/features",
+  "maxBytes": 4096,
+  "lists": ["mood_sounds"],
+  "features": {
+    "mood": ["not_used", "used"],
+    "mood_sounds": [
+      "rain",
+      "forest",
+      "ocean",
+      "thunderstorm",
+      "fire",
+      "wind",
+      "stream",
+      "river",
+      "cricket",
+      "chatter",
+      "custom"
+    ],
+    "mood_when_muted": ["quiets", "keeps_playing"],
+    "keyboard_pack": ["off", "none", "default", "built_in", "added"],
+    "mouse_pack": ["off", "none", "default", "built_in", "added"],
+    "starred_packs": ["no", "yes"],
+    "volume_boost": ["off", "on"],
+    "theme": ["default", "starter", "mine", "imported", "library"],
+    "custom_logo": ["off", "on"],
+    "custom_background": ["off", "color", "image"],
+    "floating_dock": ["off", "on"],
+    "on_screen_keyboard": ["off", "on"],
+    "mute_on_mic": ["off", "on"],
+    "output_device": ["system", "chosen"],
+    "device_filter": ["all", "some"],
+    "language": ["system", "en", "zh", "es", "tr"],
+    "auto_start": ["off", "window", "tray"],
+    "start_hidden": ["off", "on"]
+  },
+  "reports": [
+    {
+      "name": "the example in the design",
+      "body": {
+        "debug": false,
+        "features": {
+          "mood": "used",
+          "mood_sounds": ["rain", "custom"],
+          "keyboard_pack": "added",
+          "theme": "library",
+          "mute_on_mic": "off",
+          "language": "system"
+        }
+      },
+      "counted": [
+        "mood=used",
+        "mood_sounds=rain",
+        "mood_sounds=custom",
+        "keyboard_pack=added",
+        "theme=library",
+        "mute_on_mic=off",
+        "language=system"
+      ]
+    },
+    {
+      "name": "every feature in use, on Windows",
+      "body": {
+        "debug": false,
+        "features": {
+          "mood": "used",
+          "mood_sounds": [
+            "rain",
+            "forest",
+            "ocean",
+            "thunderstorm",
+            "fire",
+            "wind",
+            "stream",
+            "river",
+            "cricket",
+            "chatter",
+            "custom"
+          ],
+          "mood_when_muted": "keeps_playing",
+          "keyboard_pack": "added",
+          "mouse_pack": "built_in",
+          "starred_packs": "yes",
+          "volume_boost": "on",
+          "theme": "mine",
+          "custom_logo": "on",
+          "custom_background": "image",
+          "floating_dock": "on",
+          "on_screen_keyboard": "on",
+          "mute_on_mic": "on",
+          "output_device": "chosen",
+          "device_filter": "some",
+          "language": "tr",
+          "auto_start": "tray",
+          "start_hidden": "on"
+        }
+      },
+      "counted": [
+        "mood=used",
+        "mood_sounds=rain",
+        "mood_sounds=forest",
+        "mood_sounds=ocean",
+        "mood_sounds=thunderstorm",
+        "mood_sounds=fire",
+        "mood_sounds=wind",
+        "mood_sounds=stream",
+        "mood_sounds=river",
+        "mood_sounds=cricket",
+        "mood_sounds=chatter",
+        "mood_sounds=custom",
+        "mood_when_muted=keeps_playing",
+        "keyboard_pack=added",
+        "mouse_pack=built_in",
+        "starred_packs=yes",
+        "volume_boost=on",
+        "theme=mine",
+        "custom_logo=on",
+        "custom_background=image",
+        "floating_dock=on",
+        "on_screen_keyboard=on",
+        "mute_on_mic=on",
+        "output_device=chosen",
+        "device_filter=some",
+        "language=tr",
+        "auto_start=tray",
+        "start_hidden=on"
+      ]
+    },
+    {
+      "name": "nothing changed, not on Windows, so features that do not apply are left out",
+      "body": {
+        "debug": false,
+        "features": {
+          "mood": "not_used",
+          "mood_when_muted": "quiets",
+          "keyboard_pack": "default",
+          "mouse_pack": "default",
+          "starred_packs": "no",
+          "volume_boost": "off",
+          "theme": "default",
+          "floating_dock": "off",
+          "mute_on_mic": "off",
+          "output_device": "system",
+          "device_filter": "all",
+          "language": "system",
+          "auto_start": "off",
+          "start_hidden": "off"
+        }
+      },
+      "counted": [
+        "mood=not_used",
+        "mood_when_muted=quiets",
+        "keyboard_pack=default",
+        "mouse_pack=default",
+        "starred_packs=no",
+        "volume_boost=off",
+        "theme=default",
+        "floating_dock=off",
+        "mute_on_mic=off",
+        "output_device=system",
+        "device_filter=all",
+        "language=system",
+        "auto_start=off",
+        "start_hidden=off"
+      ]
+    },
+    {
+      "name": "a development build, answered but never counted",
+      "body": {
+        "debug": true,
+        "features": {
+          "mood": "used",
+          "mood_sounds": [
+            "rain",
+            "forest",
+            "ocean",
+            "thunderstorm",
+            "fire",
+            "wind",
+            "stream",
+            "river",
+            "cricket",
+            "chatter",
+            "custom"
+          ],
+          "mood_when_muted": "keeps_playing",
+          "keyboard_pack": "added",
+          "mouse_pack": "built_in",
+          "starred_packs": "yes",
+          "volume_boost": "on",
+          "theme": "mine",
+          "custom_logo": "on",
+          "custom_background": "image",
+          "floating_dock": "on",
+          "on_screen_keyboard": "on",
+          "mute_on_mic": "on",
+          "output_device": "chosen",
+          "device_filter": "some",
+          "language": "tr",
+          "auto_start": "tray",
+          "start_hidden": "on"
+        }
+      },
+      "counted": []
+    }
+  ]
+}
