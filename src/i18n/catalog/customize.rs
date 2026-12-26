@@ -36,18 +36,21 @@ zone! {
         theme_mode_system: "System", "跟随系统", "Sistema", "Sistem", "Συστήματος",
 
         // ---- The Themes tab ----
-        themes_intro: "A theme is a whole look: colors, logo and background. Put one on, then change any part in the Colors, Logo and Background tabs.", "Κάθε θέμα καθορίζει τα χρώματα, το λογότυπο και το φόντο. Εφαρμόστε ένα θέμα και αλλάξτε όποιο στοιχείο θέλετε από τις καρτέλες «Χρώματα», «Λογότυπο» και «Φόντο».",
+        themes_intro: "A theme is a whole look: colors, logo and background. Put one on, then change any part in the Colors, Logo and Background tabs.",
         "主题是一整套外观：颜色、标志和背景。先套用一个主题，再到颜色、标志和背景标签页里调整任意部分。",
         "Un tema es un aspecto completo: colores, logotipo y fondo. Pon uno y luego cambia lo que quieras en las pestañas Colores, Logotipo y Fondo.",
         "Tema, renkleri, logoyu ve arka planı bir araya getirir. Temayı uyguladıktan sonra Renkler, Logo ve Arka plan sekmelerinden istediğiniz öğeyi değiştirebilirsiniz.",
-        themes_file_hint_double_click: "Got a theme file? Double-click it, or drop it on this window.", "Έχετε ένα αρχείο θέματος; Κάντε διπλό κλικ πάνω του ή σύρετέ το σε αυτό το παράθυρο.",
+        "Κάθε θέμα καθορίζει τα χρώματα, το λογότυπο και το φόντο. Εφαρμόστε ένα θέμα και αλλάξτε όποιο στοιχείο θέλετε από τις καρτέλες «Χρώματα», «Λογότυπο» και «Φόντο».",
+        themes_file_hint_double_click: "Got a theme file? Double-click it, or drop it on this window.",
         "有主题文件？双击它，或把它拖到此窗口。",
         "¿Tienes un archivo de tema? Haz doble clic en él o arrástralo a esta ventana.",
         "Tema dosyanız varsa çift tıklayın veya bu pencereye sürükleyip bırakın.",
-        themes_file_hint_drop: "Got a theme file? Drop it on this window, or use Import.", "Έχετε ένα αρχείο θέματος; Σύρετέ το σε αυτό το παράθυρο ή πατήστε «Εισαγωγή».",
+        "Έχετε ένα αρχείο θέματος; Κάντε διπλό κλικ πάνω του ή σύρετέ το σε αυτό το παράθυρο.",
+        themes_file_hint_drop: "Got a theme file? Drop it on this window, or use Import.",
         "有主题文件？把它拖到此窗口，或使用“导入”。",
         "¿Tienes un archivo de tema? Arrástralo a esta ventana o usa Importar.",
         "Tema dosyanız varsa bu pencereye sürükleyip bırakın veya İçe aktar’ı seçin.",
+        "Έχετε ένα αρχείο θέματος; Σύρετέ το σε αυτό το παράθυρο ή πατήστε «Εισαγωγή».",
         group_ready_made: "Ready-made", "预设", "Prediseñados", "Hazır temalar", "Έτοιμα",
         group_my_themes: "My themes", "我的主题", "Mis temas", "Temalarım", "Τα θέματά μου",
         group_installed: "Installed", "已安装", "Instalados", "Yüklü", "Εγκατεστημένα",
@@ -62,41 +65,47 @@ zone! {
         more_for: "More for {}", "{} 的更多操作", "Más opciones para {}", "“{}” için diğer seçenekler", "Περισσότερες επιλογές για «{}»",
 
         // ---- The Colors tab ----
-        colors_intro: "Pick the app colors, or make your own", "Επιλέξτε τα χρώματα της εφαρμογής ή δημιουργήστε τα δικά σας",
+        colors_intro: "Pick the app colors, or make your own",
         "选择应用的颜色，或创建自己的颜色",
         "Elige los colores de la app o crea los tuyos",
         "Uygulamanın renklerini seçin veya kendi renklerinizi oluşturun",
+        "Επιλέξτε τα χρώματα της εφαρμογής ή δημιουργήστε τα δικά σας",
         colors_ready_made: "Ready-made colors", "预设颜色", "Colores prediseñados", "Hazır renkler", "Έτοιμα χρώματα",
         colors_mine: "My colors", "我的颜色", "Mis colores", "Renklerim", "Τα χρώματά μου",
-        colors_none_yet: "You have not made any colors yet", "Δεν έχετε δημιουργήσει ακόμη δικά σας χρώματα",
+        colors_none_yet: "You have not made any colors yet",
         "你还没有创建任何颜色",
         "Todavía no has creado ningún color",
         "Henüz kendi renklerinizi oluşturmadınız",
+        "Δεν έχετε δημιουργήσει ακόμη δικά σας χρώματα",
         edit: "Edit", "编辑", "Editar", "Düzenle", "Επεξεργασία",
         new_colors: "New colors", "新建颜色", "Colores nuevos", "Yeni renkler", "Νέα χρώματα",
-        colors_in_use: "These colors belong to the theme you are using. Pick other colors first, then delete them.", "Αυτά τα χρώματα ανήκουν στο θέμα που χρησιμοποιείτε. Επιλέξτε άλλα χρώματα πριν τα διαγράψετε.",
+        colors_in_use: "These colors belong to the theme you are using. Pick other colors first, then delete them.",
         "这些颜色属于你正在使用的主题。请先选择其他颜色，再删除它们。",
         "Estos colores pertenecen al tema que estás usando. Elige otros colores primero y luego elimínalos.",
         "Bu renkler etkin temaya ait. Silmek için önce başka renkler seçin.",
+        "Αυτά τα χρώματα ανήκουν στο θέμα που χρησιμοποιείτε. Επιλέξτε άλλα χρώματα πριν τα διαγράψετε.",
 
         // ---- The colors editor ----
         name_first: "Give it a name first.", "请先输入名称。", "Primero ponle un nombre.", "Önce bir ad verin.", "Πληκτρολογήστε πρώτα ένα όνομα.",
-        colors_no_colors: "There are no colors here. Each line should look like --color-primary: #3b82f6;", "Δεν βρέθηκαν χρώματα. Χρησιμοποιήστε αυτή τη μορφή σε κάθε γραμμή: --color-primary: #3b82f6;",
+        colors_no_colors: "There are no colors here. Each line should look like --color-primary: #3b82f6;",
         "这里没有颜色。每一行应形如 --color-primary: #3b82f6;",
         "Aquí no hay colores. Cada línea debería verse así: --color-primary: #3b82f6;",
         "Burada renk yok. Her satır şu biçimde olmalı: --color-primary: #3b82f6;",
-        colors_some_lines_left_out: "Some lines were left out because they are not colors.", "Ορισμένες γραμμές παραλείφθηκαν επειδή δεν ορίζουν χρώμα.",
+        "Δεν βρέθηκαν χρώματα. Χρησιμοποιήστε αυτή τη μορφή σε κάθε γραμμή: --color-primary: #3b82f6;",
+        colors_some_lines_left_out: "Some lines were left out because they are not colors.",
         "有些行被忽略，因为它们不是颜色。",
         "Algunas líneas se omitieron porque no son colores.",
         "Renk tanımlamayan satırlar atlandı.",
+        "Ορισμένες γραμμές παραλείφθηκαν επειδή δεν ορίζουν χρώμα.",
         edit_colors: "Edit colors", "编辑颜色", "Editar colores", "Renkleri düzenle", "Επεξεργασία χρωμάτων",
         name: "Name", "名称", "Nombre", "Ad", "Όνομα",
         colors_name_placeholder: "My colors", "我的颜色", "Mis colores", "Renklerim", "Τα χρώματά μου",
         colors_code_legend: "Color code (advanced)", "颜色代码（高级）", "Código de color (avanzado)", "Renk kodu (gelişmiş)", "Κώδικας χρωμάτων (για προχωρημένους)",
-        colors_code_help: "Change the values after each colon. Each line is one color.", "Αλλάξτε τις τιμές μετά την άνω και κάτω τελεία. Κάθε γραμμή ορίζει ένα χρώμα.",
+        colors_code_help: "Change the values after each colon. Each line is one color.",
         "修改每个冒号后面的值。每一行代表一种颜色。",
         "Cambia los valores después de cada dos puntos. Cada línea es un color.",
         "İki noktadan sonraki değerleri değiştirin. Her satır bir renktir.",
+        "Αλλάξτε τις τιμές μετά την άνω και κάτω τελεία. Κάθε γραμμή ορίζει ένα χρώμα.",
 
         // ---- The rename dialog ----
         rename_theme_title: "Rename theme", "重命名主题", "Renombrar tema", "Temayı yeniden adlandır", "Μετονομασία θέματος",
@@ -113,18 +122,20 @@ zone! {
         text: "Text", "文字", "Texto", "Metin", "Κείμενο",
         shadow: "Shadow", "阴影", "Sombra", "Gölge", "Σκιά",
         logo_background: "Logo background", "标志背景", "Fondo del logotipo", "Logo arka planı", "Φόντο λογοτύπου",
-        logo_muted_background: "Logo background when sound is off", "Φόντο λογοτύπου σε σίγαση",
+        logo_muted_background: "Logo background when sound is off",
         "静音时的标志背景",
         "Fondo del logotipo sin sonido",
         "Ses kapalıyken logo arka planı",
+        "Φόντο λογοτύπου σε σίγαση",
         logo_fade_when_muted: "Fade the logo when sound is off", "静音时淡化标志", "Atenuar el logotipo sin sonido", "Ses kapalıyken logoyu soluk göster", "Ξεθώριασμα λογοτύπου σε σίγαση",
 
         // ---- The panel the Logo and Background tabs share ----
         preview: "Preview", "预览", "Vista previa", "Önizleme", "Προεπισκόπηση",
-        part_panel_note: "Changing anything below turns this on.", "Η αλλαγή οποιασδήποτε επιλογής παρακάτω ενεργοποιεί αυτή τη ρύθμιση.",
+        part_panel_note: "Changing anything below turns this on.",
         "更改下面的任何设置都会启用此项。",
         "Cambiar cualquier cosa de abajo lo activa.",
         "Aşağıdaki ayarlardan birini değiştirdiğinizde bu seçenek açılır.",
+        "Η αλλαγή οποιασδήποτε επιλογής παρακάτω ενεργοποιεί αυτή τη ρύθμιση.",
         start_over: "Start over", "重新开始", "Empezar de nuevo", "Baştan başla", "Επαναφορά",
         changes_save_themselves: "Changes save on their own.", "更改会自动保存。", "Los cambios se guardan solos.", "Değişiklikler otomatik kaydedilir.", "Οι αλλαγές αποθηκεύονται αυτόματα.",
 
@@ -142,10 +153,11 @@ zone! {
         color_warning: "Warning", "警告", "Advertencia", "Uyarı", "Προειδοποίηση",
         color_text_on_warning: "Text on warning", "警告色上的文字", "Texto sobre el color de advertencia", "Uyarı metni", "Κείμενο προειδοποίησης",
         color_text_on_error: "Text on error", "错误色上的文字", "Texto sobre el color de error", "Hata metni", "Κείμενο σφάλματος",
-        color_type_placeholder: "Or type a color, like #ff0000", "Ή πληκτρολογήστε έναν κωδικό χρώματος, π.χ. #ff0000",
+        color_type_placeholder: "Or type a color, like #ff0000",
         "或输入颜色，例如 #ff0000",
         "O escribe un color, como #ff0000",
         "Renk: #ff0000",
+        "Ή πληκτρολογήστε έναν κωδικό χρώματος, π.χ. #ff0000",
 
         // ---- The theme import dialog ----
         import_title_use: "Use this theme?", "使用此主题？", "¿Usar este tema?", "Bu tema uygulansın mı?", "Να εφαρμοστεί αυτό το θέμα;",
@@ -156,18 +168,21 @@ zone! {
         import_wait_downloading: "Downloading the theme...", "正在下载主题…", "Descargando el tema...", "Tema indiriliyor...", "Λήψη θέματος…",
         import_wait_putting_on: "Putting the theme on...", "正在应用主题…", "Aplicando el tema...", "Tema uygulanıyor...", "Εφαρμογή θέματος…",
         import_choose: "Choose what to use", "选择要使用的内容", "Elige qué usar", "Uygulanacak öğeleri seçin", "Επιλέξτε ποια στοιχεία θα χρησιμοποιήσετε",
-        import_untick_note: "Anything you untick stays as you have it now.", "Τα στοιχεία που αποεπιλέγετε θα διατηρήσουν την τρέχουσα εμφάνισή τους.",
+        import_untick_note: "Anything you untick stays as you have it now.",
         "取消勾选的内容会保持现在的样子。",
         "Lo que desmarques se queda como lo tienes ahora.",
         "İşaretini kaldırdığınız öğeler değişmez.",
-        import_yours_stays: "Your current theme stays in the Themes tab.", "Το τρέχον θέμα σας θα παραμείνει στην καρτέλα «Θέματα».",
+        "Τα στοιχεία που αποεπιλέγετε θα διατηρήσουν την τρέχουσα εμφάνισή τους.",
+        import_yours_stays: "Your current theme stays in the Themes tab.",
         "你当前的主题仍会保留在“主题”标签页。",
         "Tu tema actual permanece en la pestaña Temas.",
         "Mevcut temanız Temalar sekmesinde kalır.",
-        import_find_it: "Find it any time in Customize > Themes. The look you had before is there too.", "Θα το βρείτε ανά πάσα στιγμή στην ενότητα «Εμφάνιση» → «Θέματα». Εκεί θα βρείτε και την προηγούμενη εμφάνισή σας.",
+        "Το τρέχον θέμα σας θα παραμείνει στην καρτέλα «Θέματα».",
+        import_find_it: "Find it any time in Customize > Themes. The look you had before is there too.",
         "随时可以在“自定义 > 主题”里找到它。你之前的外观也在那里。",
         "Lo encontrarás en Personalizar > Temas. El aspecto que tenías también está ahí.",
         "Temayı istediğiniz zaman Özelleştir > Temalar bölümünde bulabilirsiniz. Önceki görünümünüz de orada.",
+        "Θα το βρείτε ανά πάσα στιγμή στην ενότητα «Εμφάνιση» → «Θέματα». Εκεί θα βρείτε και την προηγούμενη εμφάνισή σας.",
         import_use: "Use this theme", "使用此主题", "Usar este tema", "Bu temayı uygula", "Εφαρμογή θέματος",
         // One full sentence per part: "Kept your {}" would need Spanish to agree
         // in number and gender with the word inside it, which a template cannot.
@@ -186,26 +201,29 @@ zone! {
         background_color: "Background color", "背景颜色", "Color de fondo", "Arka plan rengi", "Χρώμα φόντου",
         // What ticking a part does to the user's own part, and what a part the
         // theme leaves out does (nothing at all).
-        import_not_in_theme: "Not in this theme. Yours stays as it is.", "Το θέμα δεν περιλαμβάνει αυτό το στοιχείο. Το δικό σας θα διατηρηθεί.",
+        import_not_in_theme: "Not in this theme. Yours stays as it is.",
         "此主题不含此项。你的设置保持不变。",
         "Este tema no incluye esto. Lo tuyo se queda como está.",
         "Bu temada yok. Mevcut ayarınız korunacak.",
+        "Το θέμα δεν περιλαμβάνει αυτό το στοιχείο. Το δικό σας θα διατηρηθεί.",
         import_replaces_logo: "Replaces your logo", "将替换你的标志", "Reemplaza tu logotipo", "Logonuzun yerini alır", "Αντικαθιστά το λογότυπό σας",
         import_replaces_background: "Replaces your background", "将替换你的背景", "Reemplaza tu fondo", "Arka planınızın yerini alır", "Αντικαθιστά το φόντο σας",
         by_author: "by {}", "作者：{}", "por {}", "Hazırlayan: {}", "Δημιουργός: {}",
-        error_opening_stopped: "Opening stopped unexpectedly.", "Το άνοιγμα διακόπηκε απροσδόκητα.",
+        error_opening_stopped: "Opening stopped unexpectedly.",
         "打开意外中断。",
         "La apertura se interrumpió inesperadamente.",
         "Açma işlemi beklenmedik şekilde durdu.",
+        "Το άνοιγμα διακόπηκε απροσδόκητα.",
         done: "Done", "完成", "Listo", "Bitti", "Έτοιμο",
 
         // ---- Words from the look editor, shown as a toast ----
         could_not_put_on: "Could not put {} on. {}", "无法启用 {}。{}", "No se pudo activar {}. {}", "“{}” uygulanamadı. {}", "Δεν ήταν δυνατή η εφαρμογή του «{}». {}",
         could_not_copy: "Could not copy {}. {}", "无法复制 {}。{}", "No se pudo copiar {}. {}", "“{}” kopyalanamadı. {}", "Δεν ήταν δυνατή η αντιγραφή του «{}». {}",
-        no_colors_to_copy: "This theme has no colors to copy.", "Δεν υπάρχουν χρώματα σε αυτό το θέμα για αντιγραφή.",
+        no_colors_to_copy: "This theme has no colors to copy.",
         "此主题没有可复制的颜色。",
         "Este tema no tiene colores para copiar.",
         "Bu temada kopyalanacak renk yok.",
+        "Δεν υπάρχουν χρώματα σε αυτό το θέμα για αντιγραφή.",
     }
 }
 
@@ -216,6 +234,13 @@ mod tests {
     /// The tab labels are the four words on the Customize tab bar and the four
     /// the page showed before this migration. A translator touching the English
     /// column fails here, next to the key.
+    #[test]
+    fn multiline_theme_text_keeps_its_language_columns() {
+        assert!(ZH.themes_intro.starts_with("主题"));
+        assert!(ES.themes_intro.starts_with("Un tema"));
+        assert!(TR.themes_intro.starts_with("Tema"));
+    }
+
     #[test]
     fn english_keeps_the_words_customize_already_showed() {
         let expected = [
