@@ -44,7 +44,7 @@ zone! {
         volume_boost_description: "Allow volume sliders to go up to 200%. May cause audio distortion at high levels.", "允许音量滑块最高到 200%。高音量时可能导致音频失真。", "Permite que los controles de volumen lleguen al 200%. Puede causar distorsión a volúmenes altos.", "Ses düzeyini %200’e kadar artırmanıza izin verir. Yüksek düzeylerde ses bozulabilir.", "Consente di alzare il volume fino al 200%. A livelli elevati l’audio può risultare distorto.",
         mute_mic_title: "Mute while the microphone is in use", "麦克风使用期间静音", "Silenciar mientras se usa el micrófono", "Mikrofon kullanımdayken sesi kapat", "Disattiva l’audio mentre il microfono è in uso",
         mute_mic_description: "{} goes quiet during calls and recordings, and comes back when your microphone is free.", "通话和录音期间 {} 会静音，麦克风空闲后自动恢复。", "{} se silencia durante llamadas y grabaciones, y vuelve cuando tu micrófono queda libre.", "{} görüşme ve kayıt sırasında sessize alınır. Mikrofonu kullanmayı bıraktığınızda ses yeniden açılır.", "{} disattiva l’audio durante chiamate e registrazioni e lo riattiva quando il microfono è libero.",
-        mute_mood_title: "Mute Mood with your keyboard and mouse", "键盘和鼠标操作时静音 Mood", "Silenciar Mood con tu teclado y ratón", "Klavye ve fareyle birlikte ortam seslerini de kapat", "Disattiva i suoni ambientali insieme a quelli di tastiera e mouse",
+        mute_mood_title: "Mute Mood with your keyboard and mouse", "键盘和鼠标操作时静音 Mood", "Silenciar Mood con tu teclado y ratón", "Klavye ve fareyle birlikte ortam seslerini de kapat", "Silenzia anche i suoni ambientali",
         // The product name and the shortcut are part of the sentence: they read
         // the same in every language, and splitting them out would leave a
         // translator guessing at word order.
