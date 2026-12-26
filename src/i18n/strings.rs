@@ -91,6 +91,20 @@ const STRINGS_TR: Strings = Strings {
     errors: catalog::errors::TR,
 };
 
+const STRINGS_EL: Strings = Strings {
+    chrome: catalog::chrome::EL,
+    common: catalog::common::EL,
+    nav: catalog::nav::EL,
+    settings: catalog::settings::EL,
+    home: catalog::home::EL,
+    soundpacks: catalog::soundpacks::EL,
+    customize: catalog::customize::EL,
+    mood: catalog::mood::EL,
+    devices: catalog::devices::EL,
+    tray: catalog::tray::EL,
+    errors: catalog::errors::EL,
+};
+
 /// The catalog for `language`.
 ///
 /// The match is exhaustive on purpose: adding a variant to [`Language`] stops
@@ -101,5 +115,6 @@ pub(super) fn for_language(language: Language) -> &'static Strings {
         Language::Zh => &STRINGS_ZH,
         Language::Es => &STRINGS_ES,
         Language::Tr => &STRINGS_TR,
+        Language::El => &STRINGS_EL,
     }
 }
