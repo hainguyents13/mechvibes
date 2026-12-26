@@ -18,57 +18,57 @@ zone! {
     ChromeStrings {
         // Title bar. `Minimize`, `Hide to tray` and `Quit` are tooltips, and the
         // bar has no room to spare: keep these to one short word or phrase.
-        new_version_available: "New version {} available!", "新版本 {} 可用！", "¡Nueva versión {} disponible!", "Yeni sürüm {} çıktı!",
-        minimize: "Minimize", "最小化", "Minimizar", "Simge durumuna küçült",
-        hide_to_tray: "Hide to tray", "隐藏到托盘", "Ocultar en la bandeja", "Sistem tepsisine gizle",
-        quit: "Quit", "退出", "Salir", "Çıkış",
+        new_version_available: "New version {} available!", "新版本 {} 可用！", "¡Nueva versión {} disponible!", "Yeni sürüm {} çıktı!", "새 버전 {}을 사용할 수 있습니다!",
+        minimize: "Minimize", "最小化", "Minimizar", "Simge durumuna küçült", "최소화",
+        hide_to_tray: "Hide to tray", "隐藏到托盘", "Ocultar en la bandeja", "Sistem tepsisine gizle", "시스템 트레이에 숨기기",
+        quit: "Quit", "退出", "Salir", "Çıkış", "종료",
 
         // Volume slider.
-        volume: "Volume", "音量", "Volumen", "Ses düzeyi",
-        mute: "Mute", "静音", "Silenciar", "Sesi kapat",
-        unmute: "Unmute", "取消静音", "Reactivar sonido", "Sesi aç",
+        volume: "Volume", "音量", "Volumen", "Ses düzeyi", "볼륨",
+        mute: "Mute", "静音", "Silenciar", "Sesi kapat", "음소거",
+        unmute: "Unmute", "取消静音", "Reactivar sonido", "Sesi aç", "음소거 해제",
 
         // The app-info panel. `OS` and `Arch` are abbreviations, not identifiers:
         // each language shortens them its own way, so they are translated too.
-        application_paths: "Application Paths", "应用路径", "Rutas de la aplicación", "Uygulama yolları",
-        executable: "Executable", "可执行文件", "Ejecutable", "Çalıştırılabilir dosya",
-        working_dir: "Working Dir", "工作目录", "Directorio de trabajo", "Çalışma dizini",
-        file_system_status: "File System Status", "文件系统状态", "Estado del sistema de archivos", "Dosya sistemi durumu",
-        system_info: "System info", "系统信息", "Información del sistema", "Sistem bilgileri",
-        os: "OS", "操作系统", "SO", "İşletim sistemi",
-        arch: "Arch", "架构", "Arquitectura", "Mimari",
-        open_app_directory: "Open app directory", "打开应用目录", "Abrir la carpeta de la app", "Uygulama klasörünü aç",
+        application_paths: "Application Paths", "应用路径", "Rutas de la aplicación", "Uygulama yolları", "앱 경로",
+        executable: "Executable", "可执行文件", "Ejecutable", "Çalıştırılabilir dosya", "실행 파일",
+        working_dir: "Working Dir", "工作目录", "Directorio de trabajo", "Çalışma dizini", "작업 디렉터리",
+        file_system_status: "File System Status", "文件系统状态", "Estado del sistema de archivos", "Dosya sistemi durumu", "파일 시스템 상태",
+        system_info: "System info", "系统信息", "Información del sistema", "Sistem bilgileri", "시스템 정보",
+        os: "OS", "操作系统", "SO", "İşletim sistemi", "운영체제",
+        arch: "Arch", "架构", "Arquitectura", "Mimari", "아키텍처",
+        open_app_directory: "Open app directory", "打开应用目录", "Abrir la carpeta de la app", "Uygulama klasörünü aç", "앱 폴더 열기",
 
         // The Debug section's log viewer.
-        debug_log_blurb: "Recent activity from the app. Installed builds have no console, so this is where log lines go. They are also saved to a log file on this device, and nothing leaves your device unless you send it.", "应用最近的活动记录。安装版没有控制台，日志就出现在这里。日志也会保存到本机的日志文件中，除非你自己发送，否则不会离开你的设备。", "Actividad reciente de la app. Las versiones instaladas no tienen consola, así que aquí van las líneas de registro. También se guardan en un archivo de registro en este equipo, y nada sale de tu equipo salvo que lo envíes tú.", "Uygulamanın son etkinlikleri burada görünür. Kurulu sürümlerde konsol olmadığı için günlük kayıtları burada gösterilir. Kayıtlar ayrıca bu cihazda bir dosyaya kaydedilir. Siz göndermedikçe hiçbir veri cihazınızdan çıkmaz.",
+        debug_log_blurb: "Recent activity from the app. Installed builds have no console, so this is where log lines go. They are also saved to a log file on this device, and nothing leaves your device unless you send it.", "应用最近的活动记录。安装版没有控制台，日志就出现在这里。日志也会保存到本机的日志文件中，除非你自己发送，否则不会离开你的设备。", "Actividad reciente de la app. Las versiones instaladas no tienen consola, así que aquí van las líneas de registro. También se guardan en un archivo de registro en este equipo, y nada sale de tu equipo salvo que lo envíes tú.", "Uygulamanın son etkinlikleri burada görünür. Kurulu sürümlerde konsol olmadığı için günlük kayıtları burada gösterilir. Kayıtlar ayrıca bu cihazda bir dosyaya kaydedilir. Siz göndermedikçe hiçbir veri cihazınızdan çıkmaz.", "최근 앱 활동입니다. 설치 버전에는 콘솔이 없으므로 로그가 여기에 표시됩니다. 로그는 이 기기에도 파일로 저장되며, 직접 보내지 않는 한 기기 밖으로 전송되지 않습니다.",
         // The log files on disk. `last-run.log` is a file name, not a word.
-        log_files_blurb: "Each run is also saved in this folder, the last {} runs. If the window ever opens blank, send last-run.log from here.", "每次运行的日志也会保存在这个文件夹中，保留最近 {} 次。如果窗口打开后一片空白，请发送这里的 last-run.log。", "Cada ejecución también se guarda en esta carpeta (las últimas {}). Si la ventana se abre en blanco, envía el archivo last-run.log de aquí.", "Son {} oturumun günlükleri de bu klasörde saklanır. Pencere boş açılırsa buradaki last-run.log dosyasını gönderin.",
-        open_log_folder: "Open log folder", "打开日志文件夹", "Abrir la carpeta de registros", "Günlük klasörünü aç",
+        log_files_blurb: "Each run is also saved in this folder, the last {} runs. If the window ever opens blank, send last-run.log from here.", "每次运行的日志也会保存在这个文件夹中，保留最近 {} 次。如果窗口打开后一片空白，请发送这里的 last-run.log。", "Cada ejecución también se guarda en esta carpeta (las últimas {}). Si la ventana se abre en blanco, envía el archivo last-run.log de aquí.", "Son {} oturumun günlükleri de bu klasörde saklanır. Pencere boş açılırsa buradaki last-run.log dosyasını gönderin.", "최근 {}번의 실행 로그도 이 폴더에 저장됩니다. 창이 빈 화면으로 열리면 이 폴더의 last-run.log 파일을 보내 주세요.",
+        open_log_folder: "Open log folder", "打开日志文件夹", "Abrir la carpeta de registros", "Günlük klasörünü aç", "로그 폴더 열기",
         // Safe mode: the window drawn without the GPU after it failed to draw.
-        safe_mode_on: "Safe mode is on: the window is drawn without the graphics card.", "安全模式已开启：窗口不使用显卡绘制。", "El modo seguro está activado: la ventana se dibuja sin la tarjeta gráfica.", "Güvenli mod açık. Pencere görüntülenirken ekran kartı kullanılmıyor.",
-        safe_mode_turn_off: "Use the graphics card again", "重新使用显卡", "Volver a usar la tarjeta gráfica", "Ekran kartını yeniden kullan",
-        safe_mode_turned_off: "The next start uses the graphics card again.", "下次启动时将重新使用显卡。", "El próximo inicio volverá a usar la tarjeta gráfica.", "Bir sonraki açılışta ekran kartı yeniden kullanılacak.",
-        safe_mode_turn_off_failed: "Could not turn safe mode off: {}", "无法关闭安全模式：{}", "No se pudo desactivar el modo seguro: {}", "Güvenli mod kapatılamadı: {}",
-        no_log_lines: "No log lines captured yet.", "尚未捕获到日志。", "Todavía no se ha capturado ninguna línea de registro.", "Henüz günlük kaydı yok.",
-        export_logs: "Export logs", "导出日志", "Exportar registros", "Günlükleri dışa aktar",
+        safe_mode_on: "Safe mode is on: the window is drawn without the graphics card.", "安全模式已开启：窗口不使用显卡绘制。", "El modo seguro está activado: la ventana se dibuja sin la tarjeta gráfica.", "Güvenli mod açık. Pencere görüntülenirken ekran kartı kullanılmıyor.", "안전 모드가 켜져 있습니다. 그래픽 카드 없이 창을 표시합니다.",
+        safe_mode_turn_off: "Use the graphics card again", "重新使用显卡", "Volver a usar la tarjeta gráfica", "Ekran kartını yeniden kullan", "그래픽 카드 다시 사용",
+        safe_mode_turned_off: "The next start uses the graphics card again.", "下次启动时将重新使用显卡。", "El próximo inicio volverá a usar la tarjeta gráfica.", "Bir sonraki açılışta ekran kartı yeniden kullanılacak.", "다음 실행부터 그래픽 카드를 다시 사용합니다.",
+        safe_mode_turn_off_failed: "Could not turn safe mode off: {}", "无法关闭安全模式：{}", "No se pudo desactivar el modo seguro: {}", "Güvenli mod kapatılamadı: {}", "안전 모드를 끌 수 없습니다. {}",
+        no_log_lines: "No log lines captured yet.", "尚未捕获到日志。", "Todavía no se ha capturado ninguna línea de registro.", "Henüz günlük kaydı yok.", "아직 기록된 로그가 없습니다.",
+        export_logs: "Export logs", "导出日志", "Exportar registros", "Günlükleri dışa aktar", "로그 내보내기",
         // Two counts and no noun that inflects for number in any of the three
         // languages, so this is one template with two placeholders rather than a
         // `_one` / `_other` pair.
-        log_counts: "{} shown, {} kept", "已显示 {} 条，共保留 {} 条", "{} visibles, {} en memoria", "Gösterilen: {} · Saklanan: {}",
-        log_saved: "Log file saved.", "日志文件已保存。", "Archivo de registro guardado.", "Günlük dosyası kaydedildi.",
-        log_save_failed: "Could not save the log file: {}", "无法保存日志文件：{}", "No se pudo guardar el archivo de registro: {}", "Günlük dosyası kaydedilemedi: {}",
-        verbose_logging: "Verbose logging", "详细日志", "Registro detallado", "Ayrıntılı günlük kaydı",
-        verbose_logging_description: "Adds per-keystroke timing lines, useful for latency reports. Key identities are always masked. Resets to off every time the app starts.", "增加每次按键的耗时记录，便于分析延迟问题。按键标识始终会被遮蔽。每次启动应用后都会恢复为关闭状态。", "Añade tiempos por pulsación, útiles para informes de latencia. Las teclas siempre van enmascaradas. Vuelve a desactivarse cada vez que arranca la app.", "Gecikme sorunlarını bildirmeyi kolaylaştırmak için her tuş vuruşunun zamanlamasını kaydeder. Hangi tuşa basıldığı her zaman gizlenir. Uygulama her açıldığında bu seçenek kapanır.",
+        log_counts: "{} shown, {} kept", "已显示 {} 条，共保留 {} 条", "{} visibles, {} en memoria", "Gösterilen: {} · Saklanan: {}", "{}개 표시 중, {}개 보관",
+        log_saved: "Log file saved.", "日志文件已保存。", "Archivo de registro guardado.", "Günlük dosyası kaydedildi.", "로그 파일을 저장했습니다.",
+        log_save_failed: "Could not save the log file: {}", "无法保存日志文件：{}", "No se pudo guardar el archivo de registro: {}", "Günlük dosyası kaydedilemedi: {}", "로그 파일을 저장할 수 없습니다. {}",
+        verbose_logging: "Verbose logging", "详细日志", "Registro detallado", "Ayrıntılı günlük kaydı", "상세 로그",
+        verbose_logging_description: "Adds per-keystroke timing lines, useful for latency reports. Key identities are always masked. Resets to off every time the app starts.", "增加每次按键的耗时记录，便于分析延迟问题。按键标识始终会被遮蔽。每次启动应用后都会恢复为关闭状态。", "Añade tiempos por pulsación, útiles para informes de latencia. Las teclas siempre van enmascaradas. Vuelve a desactivarse cada vez que arranca la app.", "Gecikme sorunlarını bildirmeyi kolaylaştırmak için her tuş vuruşunun zamanlamasını kaydeder. Hangi tuşa basıldığı her zaman gizlenir. Uygulama her açıldığında bu seçenek kapanır.", "키 입력마다 타이밍을 기록하여 지연 문제를 보고할 때 도움이 됩니다. 어떤 키를 눌렀는지는 항상 가려집니다. 앱을 시작할 때마다 이 옵션이 꺼집니다.",
 
         // The notice toasts.
-        show_file: "Show file", "显示文件", "Mostrar archivo", "Dosyayı göster",
+        show_file: "Show file", "显示文件", "Mostrar archivo", "Dosyayı göster", "파일 표시",
 
         // The image field. The dialog action it shares with other screens
         // (`pick_an_image`) lives in `common`.
-        paste_image_link: "Paste an image link", "粘贴图片链接", "Pega un enlace de imagen", "Görsel bağlantısını yapıştırın",
-        images_filter: "Images", "图片", "Imágenes", "Görseller",
-        image_unusable: "Could not use this image. Try another one.", "无法使用这张图片，请换一张。", "No se pudo usar esta imagen. Prueba con otra.", "Bu görsel kullanılamadı. Başka bir görsel deneyin.",
-        image_hint: "Pick an image, or paste a web link", "选择一张图片，或粘贴网页链接", "Elige una imagen o pega un enlace web", "Bir görsel seçin veya web bağlantısı yapıştırın",
+        paste_image_link: "Paste an image link", "粘贴图片链接", "Pega un enlace de imagen", "Görsel bağlantısını yapıştırın", "이미지 링크 붙여넣기",
+        images_filter: "Images", "图片", "Imágenes", "Görseller", "이미지",
+        image_unusable: "Could not use this image. Try another one.", "无法使用这张图片，请换一张。", "No se pudo usar esta imagen. Prueba con otra.", "Bu görsel kullanılamadı. Başka bir görsel deneyin.", "이 이미지를 사용할 수 없습니다. 다른 이미지를 선택해 주세요.",
+        image_hint: "Pick an image, or paste a web link", "选择一张图片，或粘贴网页链接", "Elige una imagen o pega un enlace web", "Bir görsel seçin veya web bağlantısı yapıştırın", "이미지를 선택하거나 웹 링크를 붙여넣으세요",
     }
 }
 
