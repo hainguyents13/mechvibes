@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
+  <rect x="0" y="0" width="120" height="80" fill="#fff"/>
+  <g transform="translate(60 40) rotate(33.69)">
+  <circle cx="0" cy="0" r="20" fill="#cd2e3a"/>
+  <path d="M-20 0a20 20 0 0 0 40 0" fill="#0047a0"/>
+  <circle cx="-10" cy="0" r="10" fill="#cd2e3a"/>
+  <circle cx="10" cy="0" r="10" fill="#0047a0"/>
+  </g>
+  <g transform="translate(60 40) rotate(33.69)">
+  <rect x="-40" y="-10" width="3.33" height="20" fill="#000"/>
+  <rect x="-35" y="-10" width="3.33" height="20" fill="#000"/>
+  <rect x="-30" y="-10" width="3.33" height="20" fill="#000"/>
+  </g>
+  <g transform="translate(60 40) rotate(213.69)">
+  <rect x="-40" y="-10" width="3.33" height="9" fill="#000"/>
+  <rect x="-40" y="1" width="3.33" height="9" fill="#000"/>
+  <rect x="-35" y="-10" width="3.33" height="9" fill="#000"/>
+  <rect x="-35" y="1" width="3.33" height="9" fill="#000"/>
+  <rect x="-30" y="-10" width="3.33" height="9" fill="#000"/>
+  <rect x="-30" y="1" width="3.33" height="9" fill="#000"/>
+  </g>
+  <g transform="translate(60 40) rotate(-33.69)">
+  <rect x="-40" y="-10" width="3.33" height="9" fill="#000"/>
+  <rect x="-40" y="1" width="3.33" height="9" fill="#000"/>
+  <rect x="-35" y="-10" width="3.33" height="20" fill="#000"/>
+  <rect x="-30" y="-10" width="3.33" height="9" fill="#000"/>
+  <rect x="-30" y="1" width="3.33" height="9" fill="#000"/>
+  </g>
+  <g transform="translate(60 40) rotate(146.31)">
+  <rect x="-40" y="-10" width="3.33" height="20" fill="#000"/>
+  <rect x="-35" y="-10" width="3.33" height="9" fill="#000"/>
+  <rect x="-35" y="1" width="3.33" height="9" fill="#000"/>
+  <rect x="-30" y="-10" width="3.33" height="20" fill="#000"/>
+  </g>
+</svg>
