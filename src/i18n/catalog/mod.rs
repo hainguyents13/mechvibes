@@ -2,8 +2,8 @@
 //!
 //! A zone is a group of screens that share vocabulary and are edited together:
 //! `settings`, `soundpacks`, `tray` and so on. Each zone file holds the struct
-//! every language fills, the four `const`s that fill it, and `ENTRIES`, which
-//! lists every key with its four translations so the invariants below can check
+//! every language fills, the language `const`s that fill it, and `ENTRIES`, which
+//! lists every key with its translations so the invariants below can check
 //! them without reflection.
 //!
 //! Zones exist so that two people (or two agents) can translate different parts
@@ -15,14 +15,14 @@
 /// zone! {
 ///     /// Words shared by several screens.
 ///     CommonStrings {
-///         cancel: "Cancel", "取消", "Cancelar", "İptal",
-///         close: "Close", "关闭", "Cerrar", "Kapat",
+///         cancel: "Cancel", "取消", "Cancelar", "İptal", "Отмена",
+///         close: "Close", "关闭", "Cerrar", "Kapat", "Закрыть",
 ///     }
 /// }
 /// ```
 ///
 /// One line per key, one column per language, always in the same order:
-/// English, Chinese, Spanish, Turkish. The struct, the four `const`s and `ENTRIES` all
+/// English, Chinese, Spanish, Turkish, Russian. The struct, the language `const`s and `ENTRIES` all
 /// come from that single list, so a language cannot be missing a key: a key
 /// added to the list without a column is a macro arity error, and a key present
 /// in the struct but absent from a `const` cannot happen by construction.
@@ -46,7 +46,7 @@ macro_rules! zone {
     (
         $( #[$meta:meta] )*
         $ty:ident {
-            $( $( #[$key_meta:meta] )* $key:ident : $en:literal , $zh:literal , $es:literal , $tr:literal ),* $(,)?
+            $( $( #[$key_meta:meta] )* $key:ident : $en:literal , $zh:literal , $es:literal , $tr:literal , $ru:literal ),* $(,)?
         }
     ) => {
         $( #[$meta] )*
@@ -58,15 +58,16 @@ macro_rules! zone {
         pub(crate) const ZH: $ty = $ty { $( $key: $zh, )* };
         pub(crate) const ES: $ty = $ty { $( $key: $es, )* };
         pub(crate) const TR: $ty = $ty { $( $key: $tr, )* };
+        pub(crate) const RU: $ty = $ty { $( $key: $ru, )* };
 
-        /// Every key with its four translations, as
-        /// `(key, english, chinese, spanish, turkish)`.
+        /// Every key with its translations, as
+        /// `(key, english, chinese, spanish, turkish, russian)`.
         ///
         /// Test-only: nothing renders from these, they exist so the invariants in
         /// `catalog` can check every language without reflection.
         #[cfg(test)]
-        pub(super) const ENTRIES: &[(&str, &str, &str, &str, &str)] = &[
-            $( (stringify!($key), $en, $zh, $es, $tr), )*
+        pub(super) const ENTRIES: &[(&str, &str, &str, &str, &str, &str)] = &[
+            $( (stringify!($key), $en, $zh, $es, $tr, $ru), )*
         ];
     };
 }
@@ -98,7 +99,7 @@ pub use tray::TrayStrings;
 /// Every zone's `ENTRIES` with its name, so the invariants cover the whole
 /// catalog and a failure names where the entry lives.
 #[cfg(test)]
-pub(super) const ZONES: &[(&str, &[(&str, &str, &str, &str, &str)])] = &[
+pub(super) const ZONES: &[(&str, &[(&str, &str, &str, &str, &str, &str)])] = &[
     ("chrome", chrome::ENTRIES),
     ("common", common::ENTRIES),
     ("customize", customize::ENTRIES),
@@ -162,8 +163,8 @@ mod tests {
     #[test]
     fn no_translation_is_blank() {
         for (zone, entries) in ZONES {
-            for (key, en, zh, es, tr) in *entries {
-                for (language, value) in [("en", en), ("zh", zh), ("es", es), ("tr", tr)] {
+            for (key, en, zh, es, tr, ru) in *entries {
+                for (language, value) in [("en", en), ("zh", zh), ("es", es), ("tr", tr), ("ru", ru)] {
                     assert!(
                         !value.trim().is_empty(),
                         "{zone}.{key} is blank in {language}; every language needs a value"
@@ -178,8 +179,8 @@ mod tests {
     #[test]
     fn no_translation_has_surrounding_whitespace() {
         for (zone, entries) in ZONES {
-            for (key, en, zh, es, tr) in *entries {
-                for (language, value) in [("en", en), ("zh", zh), ("es", es), ("tr", tr)] {
+            for (key, en, zh, es, tr, ru) in *entries {
+                for (language, value) in [("en", en), ("zh", zh), ("es", es), ("tr", tr), ("ru", ru)] {
                     assert!(
                         value.trim() == *value,
                         "{zone}.{key} has surrounding whitespace in {language}; \
@@ -195,9 +196,9 @@ mod tests {
     #[test]
     fn every_translation_keeps_the_english_placeholders() {
         for (zone, entries) in ZONES {
-            for (key, en, zh, es, tr) in *entries {
+            for (key, en, zh, es, tr, ru) in *entries {
                 let expected = en.matches("{}").count();
-                for (language, value) in [("zh", zh), ("es", es), ("tr", tr)] {
+                for (language, value) in [("zh", zh), ("es", es), ("tr", tr), ("ru", ru)] {
                     assert_eq!(
                         value.matches("{}").count(),
                         expected,
@@ -212,8 +213,8 @@ mod tests {
     #[test]
     fn every_translation_differs_from_the_base_language() {
         for (zone, entries) in ZONES {
-            for (key, en, zh, es, tr) in *entries {
-                for (language, value) in [("zh", zh), ("es", es), ("tr", tr)] {
+            for (key, en, zh, es, tr, ru) in *entries {
+                for (language, value) in [("zh", zh), ("es", es), ("tr", tr), ("ru", ru)] {
                     if is_allowlisted(key, language) {
                         continue;
                     }
