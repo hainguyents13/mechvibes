@@ -9,11 +9,11 @@
 zone! {
     /// The five dock destinations, in the order the dock shows them.
     NavStrings {
-        home: "Home", "首页", "Inicio", "Ana sayfa",
-        soundpacks: "Sound packs", "音效包", "Paquetes", "Ses paketleri",
-        customize: "Customize", "自定义", "Personalizar", "Özelleştir",
-        mood: "Mood", "氛围", "Ambiente", "Ortam",
-        settings: "Settings", "设置", "Ajustes", "Ayarlar",
+        home: "Home", "首页", "Inicio", "Ana sayfa", "Start",
+        soundpacks: "Sound packs", "音效包", "Paquetes", "Ses paketleri", "Pakiety",
+        customize: "Customize", "自定义", "Personalizar", "Özelleştir", "Wygląd",
+        mood: "Mood", "氛围", "Ambiente", "Ortam", "Nastrój",
+        settings: "Settings", "设置", "Ajustes", "Ayarlar", "Ustawienia",
     }
 }
 
