@@ -36,18 +36,21 @@ zone! {
         theme_mode_system: "System", "跟随系统", "Sistema", "Sistem", "Theo hệ thống",
 
         // ---- The Themes tab ----
-        themes_intro: "A theme is a whole look: colors, logo and background. Put one on, then change any part in the Colors, Logo and Background tabs.", "Một giao diện gồm màu sắc, logo và hình nền. Sau khi áp dụng, bạn có thể chỉnh từng phần trong các thẻ Màu sắc, Logo và Hình nền.",
+        themes_intro: "A theme is a whole look: colors, logo and background. Put one on, then change any part in the Colors, Logo and Background tabs.",
         "主题是一整套外观：颜色、标志和背景。先套用一个主题，再到颜色、标志和背景标签页里调整任意部分。",
         "Un tema es un aspecto completo: colores, logotipo y fondo. Pon uno y luego cambia lo que quieras en las pestañas Colores, Logotipo y Fondo.",
         "Tema, renkleri, logoyu ve arka planı bir araya getirir. Temayı uyguladıktan sonra Renkler, Logo ve Arka plan sekmelerinden istediğiniz öğeyi değiştirebilirsiniz.",
-        themes_file_hint_double_click: "Got a theme file? Double-click it, or drop it on this window.", "Bạn có tệp giao diện? Hãy nhấp đúp vào tệp hoặc thả tệp vào cửa sổ này.",
+        "Một giao diện gồm màu sắc, logo và hình nền. Sau khi áp dụng, bạn có thể chỉnh từng phần trong các thẻ Màu sắc, Logo và Hình nền.",
+        themes_file_hint_double_click: "Got a theme file? Double-click it, or drop it on this window.",
         "有主题文件？双击它，或把它拖到此窗口。",
         "¿Tienes un archivo de tema? Haz doble clic en él o arrástralo a esta ventana.",
         "Tema dosyanız varsa çift tıklayın veya bu pencereye sürükleyip bırakın.",
-        themes_file_hint_drop: "Got a theme file? Drop it on this window, or use Import.", "Bạn có tệp giao diện? Hãy thả tệp vào cửa sổ này hoặc chọn Nhập.",
+        "Bạn có tệp giao diện? Hãy nhấp đúp vào tệp hoặc thả tệp vào cửa sổ này.",
+        themes_file_hint_drop: "Got a theme file? Drop it on this window, or use Import.",
         "有主题文件？把它拖到此窗口，或使用“导入”。",
         "¿Tienes un archivo de tema? Arrástralo a esta ventana o usa Importar.",
         "Tema dosyanız varsa bu pencereye sürükleyip bırakın veya İçe aktar’ı seçin.",
+        "Bạn có tệp giao diện? Hãy thả tệp vào cửa sổ này hoặc chọn Nhập.",
         group_ready_made: "Ready-made", "预设", "Prediseñados", "Hazır temalar", "Có sẵn",
         group_my_themes: "My themes", "我的主题", "Mis temas", "Temalarım", "Giao diện của tôi",
         group_installed: "Installed", "已安装", "Instalados", "Yüklü", "Đã cài đặt",
@@ -62,41 +65,47 @@ zone! {
         more_for: "More for {}", "{} 的更多操作", "Más opciones para {}", "“{}” için diğer seçenekler", "Tùy chọn khác cho {}",
 
         // ---- The Colors tab ----
-        colors_intro: "Pick the app colors, or make your own", "Chọn màu ứng dụng hoặc tự phối màu",
+        colors_intro: "Pick the app colors, or make your own",
         "选择应用的颜色，或创建自己的颜色",
         "Elige los colores de la app o crea los tuyos",
         "Uygulamanın renklerini seçin veya kendi renklerinizi oluşturun",
+        "Chọn màu ứng dụng hoặc tự phối màu",
         colors_ready_made: "Ready-made colors", "预设颜色", "Colores prediseñados", "Hazır renkler", "Bảng màu có sẵn",
         colors_mine: "My colors", "我的颜色", "Mis colores", "Renklerim", "Bảng màu của tôi",
-        colors_none_yet: "You have not made any colors yet", "Bạn chưa tạo bảng màu nào",
+        colors_none_yet: "You have not made any colors yet",
         "你还没有创建任何颜色",
         "Todavía no has creado ningún color",
         "Henüz kendi renklerinizi oluşturmadınız",
+        "Bạn chưa tạo bảng màu nào",
         edit: "Edit", "编辑", "Editar", "Düzenle", "Chỉnh sửa",
         new_colors: "New colors", "新建颜色", "Colores nuevos", "Yeni renkler", "Bảng màu mới",
-        colors_in_use: "These colors belong to the theme you are using. Pick other colors first, then delete them.", "Bảng màu này thuộc giao diện bạn đang dùng. Hãy chọn bảng màu khác trước khi xóa.",
+        colors_in_use: "These colors belong to the theme you are using. Pick other colors first, then delete them.",
         "这些颜色属于你正在使用的主题。请先选择其他颜色，再删除它们。",
         "Estos colores pertenecen al tema que estás usando. Elige otros colores primero y luego elimínalos.",
         "Bu renkler etkin temaya ait. Silmek için önce başka renkler seçin.",
+        "Bảng màu này thuộc giao diện bạn đang dùng. Hãy chọn bảng màu khác trước khi xóa.",
 
         // ---- The colors editor ----
         name_first: "Give it a name first.", "请先输入名称。", "Primero ponle un nombre.", "Önce bir ad verin.", "Hãy đặt tên trước.",
-        colors_no_colors: "There are no colors here. Each line should look like --color-primary: #3b82f6;", "Không có màu nào. Mỗi dòng phải có dạng --color-primary: #3b82f6;",
+        colors_no_colors: "There are no colors here. Each line should look like --color-primary: #3b82f6;",
         "这里没有颜色。每一行应形如 --color-primary: #3b82f6;",
         "Aquí no hay colores. Cada línea debería verse así: --color-primary: #3b82f6;",
         "Burada renk yok. Her satır şu biçimde olmalı: --color-primary: #3b82f6;",
-        colors_some_lines_left_out: "Some lines were left out because they are not colors.", "Một số dòng đã bị bỏ qua vì không chứa mã màu hợp lệ.",
+        "Không có màu nào. Mỗi dòng phải có dạng --color-primary: #3b82f6;",
+        colors_some_lines_left_out: "Some lines were left out because they are not colors.",
         "有些行被忽略，因为它们不是颜色。",
         "Algunas líneas se omitieron porque no son colores.",
         "Renk tanımlamayan satırlar atlandı.",
+        "Một số dòng đã bị bỏ qua vì không chứa mã màu hợp lệ.",
         edit_colors: "Edit colors", "编辑颜色", "Editar colores", "Renkleri düzenle", "Chỉnh bảng màu",
         name: "Name", "名称", "Nombre", "Ad", "Tên",
         colors_name_placeholder: "My colors", "我的颜色", "Mis colores", "Renklerim", "Bảng màu của tôi",
         colors_code_legend: "Color code (advanced)", "颜色代码（高级）", "Código de color (avanzado)", "Renk kodu (gelişmiş)", "Mã màu (nâng cao)",
-        colors_code_help: "Change the values after each colon. Each line is one color.", "Đổi giá trị sau mỗi dấu hai chấm. Mỗi dòng là một màu.",
+        colors_code_help: "Change the values after each colon. Each line is one color.",
         "修改每个冒号后面的值。每一行代表一种颜色。",
         "Cambia los valores después de cada dos puntos. Cada línea es un color.",
         "İki noktadan sonraki değerleri değiştirin. Her satır bir renktir.",
+        "Đổi giá trị sau mỗi dấu hai chấm. Mỗi dòng là một màu.",
 
         // ---- The rename dialog ----
         rename_theme_title: "Rename theme", "重命名主题", "Renombrar tema", "Temayı yeniden adlandır", "Đổi tên giao diện",
@@ -113,18 +122,20 @@ zone! {
         text: "Text", "文字", "Texto", "Metin", "Văn bản",
         shadow: "Shadow", "阴影", "Sombra", "Gölge", "Đổ bóng",
         logo_background: "Logo background", "标志背景", "Fondo del logotipo", "Logo arka planı", "Nền logo",
-        logo_muted_background: "Logo background when sound is off", "Nền logo khi tắt âm thanh",
+        logo_muted_background: "Logo background when sound is off",
         "静音时的标志背景",
         "Fondo del logotipo sin sonido",
         "Ses kapalıyken logo arka planı",
+        "Nền logo khi tắt âm thanh",
         logo_fade_when_muted: "Fade the logo when sound is off", "静音时淡化标志", "Atenuar el logotipo sin sonido", "Ses kapalıyken logoyu soluk göster", "Làm mờ logo khi tắt âm thanh",
 
         // ---- The panel the Logo and Background tabs share ----
         preview: "Preview", "预览", "Vista previa", "Önizleme", "Xem trước",
-        part_panel_note: "Changing anything below turns this on.", "Thay đổi bất kỳ mục nào bên dưới sẽ bật tùy chọn này.",
+        part_panel_note: "Changing anything below turns this on.",
         "更改下面的任何设置都会启用此项。",
         "Cambiar cualquier cosa de abajo lo activa.",
         "Aşağıdaki ayarlardan birini değiştirdiğinizde bu seçenek açılır.",
+        "Thay đổi bất kỳ mục nào bên dưới sẽ bật tùy chọn này.",
         start_over: "Start over", "重新开始", "Empezar de nuevo", "Baştan başla", "Đặt lại",
         changes_save_themselves: "Changes save on their own.", "更改会自动保存。", "Los cambios se guardan solos.", "Değişiklikler otomatik kaydedilir.", "Thay đổi được lưu tự động.",
 
@@ -142,10 +153,11 @@ zone! {
         color_warning: "Warning", "警告", "Advertencia", "Uyarı", "Cảnh báo",
         color_text_on_warning: "Text on warning", "警告色上的文字", "Texto sobre el color de advertencia", "Uyarı metni", "Chữ trên nền cảnh báo",
         color_text_on_error: "Text on error", "错误色上的文字", "Texto sobre el color de error", "Hata metni", "Chữ trên nền lỗi",
-        color_type_placeholder: "Or type a color, like #ff0000", "Hoặc nhập mã màu, ví dụ #ff0000",
+        color_type_placeholder: "Or type a color, like #ff0000",
         "或输入颜色，例如 #ff0000",
         "O escribe un color, como #ff0000",
         "Renk: #ff0000",
+        "Hoặc nhập mã màu, ví dụ #ff0000",
 
         // ---- The theme import dialog ----
         import_title_use: "Use this theme?", "使用此主题？", "¿Usar este tema?", "Bu tema uygulansın mı?", "Dùng giao diện này?",
@@ -156,18 +168,21 @@ zone! {
         import_wait_downloading: "Downloading the theme...", "正在下载主题…", "Descargando el tema...", "Tema indiriliyor...", "Đang tải giao diện...",
         import_wait_putting_on: "Putting the theme on...", "正在应用主题…", "Aplicando el tema...", "Tema uygulanıyor...", "Đang áp dụng giao diện...",
         import_choose: "Choose what to use", "选择要使用的内容", "Elige qué usar", "Uygulanacak öğeleri seçin", "Chọn phần muốn dùng",
-        import_untick_note: "Anything you untick stays as you have it now.", "Các mục bỏ chọn sẽ giữ nguyên thiết lập hiện tại.",
+        import_untick_note: "Anything you untick stays as you have it now.",
         "取消勾选的内容会保持现在的样子。",
         "Lo que desmarques se queda como lo tienes ahora.",
         "İşaretini kaldırdığınız öğeler değişmez.",
-        import_yours_stays: "Your current theme stays in the Themes tab.", "Giao diện hiện tại vẫn nằm trong thẻ Giao diện.",
+        "Các mục bỏ chọn sẽ giữ nguyên thiết lập hiện tại.",
+        import_yours_stays: "Your current theme stays in the Themes tab.",
         "你当前的主题仍会保留在“主题”标签页。",
         "Tu tema actual permanece en la pestaña Temas.",
         "Mevcut temanız Temalar sekmesinde kalır.",
-        import_find_it: "Find it any time in Customize > Themes. The look you had before is there too.", "Bạn có thể tìm giao diện này và giao diện trước đó trong Tùy chỉnh > Giao diện bất cứ lúc nào.",
+        "Giao diện hiện tại vẫn nằm trong thẻ Giao diện.",
+        import_find_it: "Find it any time in Customize > Themes. The look you had before is there too.",
         "随时可以在“自定义 > 主题”里找到它。你之前的外观也在那里。",
         "Lo encontrarás en Personalizar > Temas. El aspecto que tenías también está ahí.",
         "Temayı istediğiniz zaman Özelleştir > Temalar bölümünde bulabilirsiniz. Önceki görünümünüz de orada.",
+        "Bạn có thể tìm giao diện này và giao diện trước đó trong Tùy chỉnh > Giao diện bất cứ lúc nào.",
         import_use: "Use this theme", "使用此主题", "Usar este tema", "Bu temayı uygula", "Dùng giao diện này",
         // One full sentence per part: "Kept your {}" would need Spanish to agree
         // in number and gender with the word inside it, which a template cannot.
@@ -186,26 +201,29 @@ zone! {
         background_color: "Background color", "背景颜色", "Color de fondo", "Arka plan rengi", "Màu nền",
         // What ticking a part does to the user's own part, and what a part the
         // theme leaves out does (nothing at all).
-        import_not_in_theme: "Not in this theme. Yours stays as it is.", "Giao diện này không có mục này. Thiết lập của bạn sẽ được giữ nguyên.",
+        import_not_in_theme: "Not in this theme. Yours stays as it is.",
         "此主题不含此项。你的设置保持不变。",
         "Este tema no incluye esto. Lo tuyo se queda como está.",
         "Bu temada yok. Mevcut ayarınız korunacak.",
+        "Giao diện này không có mục này. Thiết lập của bạn sẽ được giữ nguyên.",
         import_replaces_logo: "Replaces your logo", "将替换你的标志", "Reemplaza tu logotipo", "Logonuzun yerini alır", "Thay thế logo của bạn",
         import_replaces_background: "Replaces your background", "将替换你的背景", "Reemplaza tu fondo", "Arka planınızın yerini alır", "Thay thế hình nền của bạn",
         by_author: "by {}", "作者：{}", "por {}", "Hazırlayan: {}", "Tác giả: {}",
-        error_opening_stopped: "Opening stopped unexpectedly.", "Quá trình mở bị dừng đột ngột.",
+        error_opening_stopped: "Opening stopped unexpectedly.",
         "打开意外中断。",
         "La apertura se interrumpió inesperadamente.",
         "Açma işlemi beklenmedik şekilde durdu.",
+        "Quá trình mở bị dừng đột ngột.",
         done: "Done", "完成", "Listo", "Bitti", "Xong",
 
         // ---- Words from the look editor, shown as a toast ----
         could_not_put_on: "Could not put {} on. {}", "无法启用 {}。{}", "No se pudo activar {}. {}", "“{}” uygulanamadı. {}", "Không thể áp dụng {}. {}",
         could_not_copy: "Could not copy {}. {}", "无法复制 {}。{}", "No se pudo copiar {}. {}", "“{}” kopyalanamadı. {}", "Không thể sao chép {}. {}",
-        no_colors_to_copy: "This theme has no colors to copy.", "Giao diện này không có màu để sao chép.",
+        no_colors_to_copy: "This theme has no colors to copy.",
         "此主题没有可复制的颜色。",
         "Este tema no tiene colores para copiar.",
         "Bu temada kopyalanacak renk yok.",
+        "Giao diện này không có màu để sao chép.",
     }
 }
 
@@ -216,6 +234,13 @@ mod tests {
     /// The tab labels are the four words on the Customize tab bar and the four
     /// the page showed before this migration. A translator touching the English
     /// column fails here, next to the key.
+    #[test]
+    fn multiline_theme_text_keeps_its_language_columns() {
+        assert!(ZH.themes_intro.starts_with("主题"));
+        assert!(ES.themes_intro.starts_with("Un tema"));
+        assert!(TR.themes_intro.starts_with("Tema"));
+    }
+
     #[test]
     fn english_keeps_the_words_customize_already_showed() {
         let expected = [
