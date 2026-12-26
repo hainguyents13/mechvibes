@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
+  <rect x="0" y="0.0" width="120" height="8.88888888888889" fill="#0d5eaf"/>
+  <rect x="0" y="8.88888888888889" width="120" height="8.88888888888889" fill="#fff"/>
+  <rect x="0" y="17.77777777777778" width="120" height="8.88888888888889" fill="#0d5eaf"/>
+  <rect x="0" y="26.666666666666668" width="120" height="8.88888888888889" fill="#fff"/>
+  <rect x="0" y="35.55555555555556" width="120" height="8.88888888888889" fill="#0d5eaf"/>
+  <rect x="0" y="44.44444444444444" width="120" height="8.88888888888889" fill="#fff"/>
+  <rect x="0" y="53.333333333333336" width="120" height="8.88888888888889" fill="#0d5eaf"/>
+  <rect x="0" y="62.22222222222222" width="120" height="8.88888888888889" fill="#fff"/>
+  <rect x="0" y="71.11111111111111" width="120" height="8.88888888888889" fill="#0d5eaf"/>
+  <rect x="0" y="0" width="44.44444444444444" height="44.44444444444444" fill="#0d5eaf"/>
+  <rect x="0" y="17.77777777777778" width="44.44444444444444" height="8.88888888888889" fill="#fff"/>
+  <rect x="17.77777777777778" y="0" width="8.88888888888889" height="44.44444444444444" fill="#fff"/>
+</svg>

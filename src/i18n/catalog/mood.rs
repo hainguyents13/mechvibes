@@ -18,60 +18,60 @@ zone! {
     /// Every string the Mood page shows, plus the ten built-in ambiences.
     MoodStrings {
         // ----- Page header -----
-        page_title: "Mood", "氛围", "Ambiente", "Ortam",
-        page_subtitle: "Ambient sounds to set the perfect atmosphere", "营造完美氛围的环境音效", "Sonidos ambientales para crear la atmósfera perfecta", "Ortam sesleriyle istediğiniz atmosferi oluşturun",
+        page_title: "Mood", "氛围", "Ambiente", "Ortam", "Ατμόσφαιρα",
+        page_subtitle: "Ambient sounds to set the perfect atmosphere", "营造完美氛围的环境音效", "Sonidos ambientales para crear la atmósfera perfecta", "Ortam sesleriyle istediğiniz atmosferi oluşturun", "Ήχοι φόντου για την ατμόσφαιρα που θέλετε",
 
         // ----- The mixer -----
-        mixer_title: "Ambiance sounds", "环境音效", "Sonidos ambientales", "Ortam sesleri",
+        mixer_title: "Ambiance sounds", "环境音效", "Sonidos ambientales", "Ortam sesleri", "Ήχοι φόντου",
         // The empty state and the counter say the same thing two ways, so they
         // are two keys rather than one with a zero in its slot.
-        no_sounds_selected: "Select at least one sound to play", "至少选择一个音效来播放", "Elige al menos un sonido para reproducir", "Çalmak için en az bir ses seçin",
+        no_sounds_selected: "Select at least one sound to play", "至少选择一个音效来播放", "Elige al menos un sonido para reproducir", "Çalmak için en az bir ses seçin", "Επιλέξτε τουλάχιστον έναν ήχο για αναπαραγωγή",
         // Was `format!("{} active sound{}", n, if n == 1 { "" } else { "s" })`:
         // a real pair now, picked with `plural` at the call site.
-        active_sounds_one: "{} active sound", "{} 个已启用音效", "{} sonido activo", "{} ses etkin",
-        active_sounds_other: "{} active sounds", "{} 个已启用音效", "{} sonidos activos", "{} ses etkin",
-        silenced_hint: "Mood is quiet while Mechvibes is muted or your microphone is in use.", "当 Mechvibes 静音或正在使用麦克风时，氛围音效会保持安静。", "El ambiente queda en silencio mientras Mechvibes está silenciado o el micrófono está en uso.", "Mechvibes’ın sesi kapalıyken veya mikrofonunuz kullanımdayken ortam sesleri durur.",
-        remove_sound_title: "Remove this sound", "移除此音效", "Quitar este sonido", "Bu sesi kaldır",
+        active_sounds_one: "{} active sound", "{} 个已启用音效", "{} sonido activo", "{} ses etkin", "{} ενεργός ήχος",
+        active_sounds_other: "{} active sounds", "{} 个已启用音效", "{} sonidos activos", "{} ses etkin", "{} ενεργοί ήχοι",
+        silenced_hint: "Mood is quiet while Mechvibes is muted or your microphone is in use.", "当 Mechvibes 静音或正在使用麦克风时，氛围音效会保持安静。", "El ambiente queda en silencio mientras Mechvibes está silenciado o el micrófono está en uso.", "Mechvibes’ın sesi kapalıyken veya mikrofonunuz kullanımdayken ortam sesleri durur.", "Οι ήχοι φόντου σιγούν όσο το Mechvibes είναι σε σίγαση ή χρησιμοποιείται το μικρόφωνο.",
+        remove_sound_title: "Remove this sound", "移除此音效", "Quitar este sonido", "Bu sesi kaldır", "Αφαίρεση αυτού του ήχου",
 
         // ----- Adding a sound of your own -----
         // The button and the picker's title are the same English sentence in two
         // positions: Spanish wants the infinitive in a title (`Añadir`) and the
         // imperative on a button (`Añade`), so they are two keys.
-        add_sound: "Add your own sound", "添加你自己的音效", "Añade tu propio sonido", "Kendi sesinizi ekleyin",
-        add_sound_title: "Add your own sound", "添加你自己的音效", "Añadir tu propio sonido", "Kendi sesinizi ekleyin",
-        sounds_filter: "Sounds", "音频文件", "Sonidos", "Sesler",
-        adding: "Adding...", "正在添加…", "Añadiendo…", "Ekleniyor...",
-        add_failed: "Could not add the sound: {}", "无法添加音效：{}", "No se pudo añadir el sonido: {}", "Ses eklenemedi: {}",
-        already_added: "This sound is already in your list.", "此音效已在你的列表中。", "Este sonido ya está en tu lista.", "Bu ses zaten listenizde.",
-        sound_formats_hint: "MP3, WAV, OGG, FLAC or M4A. It plays on repeat.", "支持 MP3、WAV、OGG、FLAC 或 M4A，循环播放。", "MP3, WAV, OGG, FLAC o M4A. Se reproduce en bucle.", "MP3, WAV, OGG, FLAC veya M4A. Ses sürekli tekrarlanır.",
+        add_sound: "Add your own sound", "添加你自己的音效", "Añade tu propio sonido", "Kendi sesinizi ekleyin", "Προσθέστε δικό σας ήχο",
+        add_sound_title: "Add your own sound", "添加你自己的音效", "Añadir tu propio sonido", "Kendi sesinizi ekleyin", "Προσθέστε δικό σας ήχο",
+        sounds_filter: "Sounds", "音频文件", "Sonidos", "Sesler", "Ήχοι",
+        adding: "Adding...", "正在添加…", "Añadiendo…", "Ekleniyor...", "Προσθήκη…",
+        add_failed: "Could not add the sound: {}", "无法添加音效：{}", "No se pudo añadir el sonido: {}", "Ses eklenemedi: {}", "Δεν ήταν δυνατή η προσθήκη του ήχου: {}",
+        already_added: "This sound is already in your list.", "此音效已在你的列表中。", "Este sonido ya está en tu lista.", "Bu ses zaten listenizde.", "Αυτός ο ήχος υπάρχει ήδη στη λίστα σας.",
+        sound_formats_hint: "MP3, WAV, OGG, FLAC or M4A. It plays on repeat.", "支持 MP3、WAV、OGG、FLAC 或 M4A，循环播放。", "MP3, WAV, OGG, FLAC o M4A. Se reproduce en bucle.", "MP3, WAV, OGG, FLAC veya M4A. Ses sürekli tekrarlanır.", "Αρχείο MP3, WAV, OGG, FLAC ή M4A. Ο ήχος αναπαράγεται σε επανάληψη.",
         // The description a sound the user added shows in the list. Its own
         // field keeps the English default; the page reads this key instead.
-        custom_sound_description: "Your sound", "你的音效", "Tu sonido", "Sesiniz",
+        custom_sound_description: "Your sound", "你的音效", "Tu sonido", "Sesiniz", "Ο ήχος σας",
 
         // ----- The ten built-in ambiences, by id -----
         // `ambiance_<id>_name` / `ambiance_<id>_description`. The id is the
         // stable data key in `state::ambiance`; the English column is exactly the
         // text the list already carried.
-        ambiance_rain_name: "Rain", "雨声", "Lluvia", "Yağmur",
-        ambiance_rain_description: "Gentle rainfall", "轻柔的雨声", "Lluvia suave", "Hafif yağmur sesi",
-        ambiance_forest_name: "Forest", "森林", "Bosque", "Orman",
-        ambiance_forest_description: "Birds chirping in the forest", "森林中的鸟鸣", "Pájaros cantando en el bosque", "Ormanda kuş cıvıltıları",
-        ambiance_ocean_name: "Ocean Waves", "海浪", "Olas del mar", "Okyanus dalgaları",
-        ambiance_ocean_description: "Calming ocean waves", "平静的海浪", "Olas del mar relajantes", "Dinlendirici dalga sesleri",
-        ambiance_thunderstorm_name: "Thunderstorm", "雷雨", "Tormenta", "Gök gürültülü fırtına",
-        ambiance_thunderstorm_description: "Thunder and heavy rain", "雷声与大雨", "Truenos y lluvia intensa", "Gök gürültüsü ve sağanak yağmur",
-        ambiance_fire_name: "Campfire", "篝火", "Hoguera", "Kamp ateşi",
-        ambiance_fire_description: "Crackling campfire", "噼啪作响的篝火", "Hoguera crepitante", "Kamp ateşinin çıtırtısı",
-        ambiance_wind_name: "Wind", "风声", "Viento", "Rüzgâr",
-        ambiance_wind_description: "Gentle wind through trees", "穿过树林的微风", "Viento suave entre los árboles", "Ağaçların arasında hafif bir esinti",
-        ambiance_stream_name: "Stream", "溪流", "Arroyo", "Dere",
-        ambiance_stream_description: "Babbling brook", "潺潺的小溪", "Arroyo murmurante", "Dere şırıltısı",
-        ambiance_river_name: "River", "河流", "Río", "Nehir",
-        ambiance_river_description: "Flowing river water", "流淌的河水", "Agua de río que fluye", "Nehirde akan suyun sesi",
-        ambiance_cricket_name: "Night Crickets", "夜晚蟋蟀", "Grillos nocturnos", "Gece cırcır böcekleri",
-        ambiance_cricket_description: "Crickets and night sounds", "蟋蟀与夜晚的声音", "Grillos y sonidos de la noche", "Cırcır böcekleri ve gece sesleri",
-        ambiance_chatter_name: "Coffee Shop", "咖啡馆", "Cafetería", "Kafe",
-        ambiance_chatter_description: "Ambient coffee shop chatter", "咖啡馆的嘈杂人声", "Murmullo de cafetería", "Kafede sohbet uğultusu",
+        ambiance_rain_name: "Rain", "雨声", "Lluvia", "Yağmur", "Βροχή",
+        ambiance_rain_description: "Gentle rainfall", "轻柔的雨声", "Lluvia suave", "Hafif yağmur sesi", "Απαλή βροχή",
+        ambiance_forest_name: "Forest", "森林", "Bosque", "Orman", "Δάσος",
+        ambiance_forest_description: "Birds chirping in the forest", "森林中的鸟鸣", "Pájaros cantando en el bosque", "Ormanda kuş cıvıltıları", "Κελάηδισμα πουλιών στο δάσος",
+        ambiance_ocean_name: "Ocean Waves", "海浪", "Olas del mar", "Okyanus dalgaları", "Κύματα ωκεανού",
+        ambiance_ocean_description: "Calming ocean waves", "平静的海浪", "Olas del mar relajantes", "Dinlendirici dalga sesleri", "Χαλαρωτικός ήχος κυμάτων",
+        ambiance_thunderstorm_name: "Thunderstorm", "雷雨", "Tormenta", "Gök gürültülü fırtına", "Καταιγίδα",
+        ambiance_thunderstorm_description: "Thunder and heavy rain", "雷声与大雨", "Truenos y lluvia intensa", "Gök gürültüsü ve sağanak yağmur", "Βροντές και δυνατή βροχή",
+        ambiance_fire_name: "Campfire", "篝火", "Hoguera", "Kamp ateşi", "Φωτιά στην ύπαιθρο",
+        ambiance_fire_description: "Crackling campfire", "噼啪作响的篝火", "Hoguera crepitante", "Kamp ateşinin çıtırtısı", "Τριζοβολητό της φωτιάς",
+        ambiance_wind_name: "Wind", "风声", "Viento", "Rüzgâr", "Άνεμος",
+        ambiance_wind_description: "Gentle wind through trees", "穿过树林的微风", "Viento suave entre los árboles", "Ağaçların arasında hafif bir esinti", "Απαλό φύσημα του ανέμου στα δέντρα",
+        ambiance_stream_name: "Stream", "溪流", "Arroyo", "Dere", "Ρυάκι",
+        ambiance_stream_description: "Babbling brook", "潺潺的小溪", "Arroyo murmurante", "Dere şırıltısı", "Κελάρυσμα από ρυάκι",
+        ambiance_river_name: "River", "河流", "Río", "Nehir", "Ποτάμι",
+        ambiance_river_description: "Flowing river water", "流淌的河水", "Agua de río que fluye", "Nehirde akan suyun sesi", "Ήχος νερού που κυλά στο ποτάμι",
+        ambiance_cricket_name: "Night Crickets", "夜晚蟋蟀", "Grillos nocturnos", "Gece cırcır böcekleri", "Νυχτερινοί γρύλοι",
+        ambiance_cricket_description: "Crickets and night sounds", "蟋蟀与夜晚的声音", "Grillos y sonidos de la noche", "Cırcır böcekleri ve gece sesleri", "Γρύλοι και νυχτερινοί ήχοι",
+        ambiance_chatter_name: "Coffee Shop", "咖啡馆", "Cafetería", "Kafe", "Καφετέρια",
+        ambiance_chatter_description: "Ambient coffee shop chatter", "咖啡馆的嘈杂人声", "Murmullo de cafetería", "Kafede sohbet uğultusu", "Χαμηλόφωνες συζητήσεις σε καφετέρια",
     }
 }
 

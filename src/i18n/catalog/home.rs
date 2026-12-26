@@ -29,50 +29,50 @@ zone! {
     /// See the module comment.
     HomeStrings {
         // ----- The Home page body -----
-        enable_all_sounds: "Enable all sounds", "启用所有声音", "Activar todos los sonidos", "Tüm sesleri etkinleştir",
-        sound_pack_editor: "Sound pack editor", "音效包编辑器", "Editor de paquetes de sonido", "Ses paketi düzenleyicisi",
-        editor_open: "Open", "打开", "Abrir", "Aç",
+        enable_all_sounds: "Enable all sounds", "启用所有声音", "Activar todos los sonidos", "Tüm sesleri etkinleştir", "Ενεργοποίηση όλων των ήχων",
+        sound_pack_editor: "Sound pack editor", "音效包编辑器", "Editor de paquetes de sonido", "Ses paketi düzenleyicisi", "Επεξεργαστής πακέτων ήχων",
+        editor_open: "Open", "打开", "Abrir", "Aç", "Άνοιγμα",
 
         // ----- The update banner -----
-        update_now: "Update now", "立即更新", "Actualizar ahora", "Şimdi güncelle",
-        update_downloading: "Downloading new version...", "正在下载新版本…", "Descargando la nueva versión…", "Yeni sürüm indiriliyor...",
-        update_installing: "Installing...", "正在安装…", "Instalando…", "Yükleniyor...",
+        update_now: "Update now", "立即更新", "Actualizar ahora", "Şimdi güncelle", "Ενημέρωση τώρα",
+        update_downloading: "Downloading new version...", "正在下载新版本…", "Descargando la nueva versión…", "Yeni sürüm indiriliyor...", "Λήψη νέας έκδοσης…",
+        update_installing: "Installing...", "正在安装…", "Instalando…", "Yükleniyor...", "Εγκατάσταση…",
         // The version arrives already carrying its `v` from the call site: that
         // prefix is part of the version, not of the sentence.
-        update_ready: "{} downloaded and verified.", "{} 已下载并校验。", "{} descargada y verificada.", "{} indirildi ve doğrulandı.",
-        update_get_version: "Get {}", "获取 {}", "Obtener {}", "{} sürümünü indir",
-        update_open_page: "Open download page", "打开下载页面", "Abrir la página de descarga", "İndirme sayfasını aç",
+        update_ready: "{} downloaded and verified.", "{} 已下载并校验。", "{} descargada y verificada.", "{} indirildi ve doğrulandı.", "Η λήψη και η επαλήθευση του {} ολοκληρώθηκαν.",
+        update_get_version: "Get {}", "获取 {}", "Obtener {}", "{} sürümünü indir", "Λήψη {}",
+        update_open_page: "Open download page", "打开下载页面", "Abrir la página de descarga", "İndirme sayfasını aç", "Άνοιγμα σελίδας λήψης",
 
         // ----- Why the update failed -----
         // The three sentences `auto_updater` writes itself.
-        update_failed_no_asset: "No installer asset in this release", "此版本没有安装程序文件", "Esta versión no incluye instalador", "Bu sürümde kurulum dosyası yok",
-        update_failed_no_checksums: "This release has no published checksums; use the download page.", "此版本没有发布校验和，请使用下载页面。", "Esta versión no publica sumas de verificación; usa la página de descarga.", "Bu sürümün sağlama toplamları yayımlanmamış. İndirme sayfasını kullanın.",
-        update_failed_checksum_discarded: "The downloaded installer failed verification and was discarded.", "下载的安装程序未通过校验，已被丢弃。", "El instalador descargado no pasó la verificación y se descartó.", "İndirilen kurulum dosyası doğrulanamadığı için silindi.",
+        update_failed_no_asset: "No installer asset in this release", "此版本没有安装程序文件", "Esta versión no incluye instalador", "Bu sürümde kurulum dosyası yok", "Αυτή η έκδοση δεν περιλαμβάνει πρόγραμμα εγκατάστασης",
+        update_failed_no_checksums: "This release has no published checksums; use the download page.", "此版本没有发布校验和，请使用下载页面。", "Esta versión no publica sumas de verificación; usa la página de descarga.", "Bu sürümün sağlama toplamları yayımlanmamış. İndirme sayfasını kullanın.", "Για αυτή την έκδοση δεν δημοσιεύτηκαν αθροίσματα ελέγχου. Χρησιμοποιήστε τη σελίδα λήψης.",
+        update_failed_checksum_discarded: "The downloaded installer failed verification and was discarded.", "下载的安装程序未通过校验，已被丢弃。", "El instalador descargado no pasó la verificación y se descartó.", "İndirilen kurulum dosyası doğrulanamadığı için silindi.", "Το πρόγραμμα εγκατάστασης που λήφθηκε δεν πέρασε την επαλήθευση και διαγράφηκε.",
         // `StageError`'s `Display` frames, re-stated here so the frame can be
         // read in the user's language while the detail inside it is not touched.
-        update_failed_download: "Download failed: {}", "下载失败：{}", "Error de descarga: {}", "İndirme başarısız: {}",
-        update_failed_checksum_unavailable: "Checksum unavailable: {}", "校验和不可用：{}", "Suma de verificación no disponible: {}", "Sağlama toplamı alınamadı: {}",
-        update_failed_checksum_mismatch: "Checksum mismatch: expected {}, got {}", "校验和不匹配：期望 {}，实际 {}", "Suma de verificación distinta: se esperaba {}, se obtuvo {}", "Sağlama toplamı uyuşmuyor. Beklenen: {}, alınan: {}",
-        update_failed_io: "I/O error: {}", "I/O 错误：{}", "Error de E/S: {}", "Giriş/çıkış hatası: {}",
-        update_failed_unsupported: "Unsupported: {}", "不支持：{}", "No compatible: {}", "Desteklenmiyor: {}",
+        update_failed_download: "Download failed: {}", "下载失败：{}", "Error de descarga: {}", "İndirme başarısız: {}", "Η λήψη απέτυχε: {}",
+        update_failed_checksum_unavailable: "Checksum unavailable: {}", "校验和不可用：{}", "Suma de verificación no disponible: {}", "Sağlama toplamı alınamadı: {}", "Μη διαθέσιμο άθροισμα ελέγχου: {}",
+        update_failed_checksum_mismatch: "Checksum mismatch: expected {}, got {}", "校验和不匹配：期望 {}，实际 {}", "Suma de verificación distinta: se esperaba {}, se obtuvo {}", "Sağlama toplamı uyuşmuyor. Beklenen: {}, alınan: {}", "Ασυμφωνία αθροίσματος ελέγχου: αναμενόταν {}, βρέθηκε {}",
+        update_failed_io: "I/O error: {}", "I/O 错误：{}", "Error de E/S: {}", "Giriş/çıkış hatası: {}", "Σφάλμα εισόδου/εξόδου: {}",
+        update_failed_unsupported: "Unsupported: {}", "不支持：{}", "No compatible: {}", "Desteklenmiyor: {}", "Δεν υποστηρίζεται: {}",
 
         // ----- Relative time, read by utils/time.rs -----
         // The thresholds are Rust's, in `format_relative_time_in`; only the
         // wording lives here. One pair per unit, the singular a finished
         // sentence and the plural a template.
-        time_just_now: "Just now", "刚刚", "Ahora mismo", "Az önce",
-        time_minute_one: "1 minute ago", "1 分钟前", "Hace 1 minuto", "1 dakika önce",
-        time_minute_other: "{} minutes ago", "{} 分钟前", "Hace {} minutos", "{} dakika önce",
-        time_hour_one: "1 hour ago", "1 小时前", "Hace 1 hora", "1 saat önce",
-        time_hour_other: "{} hours ago", "{} 小时前", "Hace {} horas", "{} saat önce",
-        time_day_one: "1 day ago", "1 天前", "Hace 1 día", "1 gün önce",
-        time_day_other: "{} days ago", "{} 天前", "Hace {} días", "{} gün önce",
-        time_week_one: "1 week ago", "1 周前", "Hace 1 semana", "1 hafta önce",
-        time_week_other: "{} weeks ago", "{} 周前", "Hace {} semanas", "{} hafta önce",
-        time_month_one: "1 month ago", "1 个月前", "Hace 1 mes", "1 ay önce",
-        time_month_other: "{} months ago", "{} 个月前", "Hace {} meses", "{} ay önce",
-        time_year_one: "1 year ago", "1 年前", "Hace 1 año", "1 yıl önce",
-        time_year_other: "{} years ago", "{} 年前", "Hace {} años", "{} yıl önce",
+        time_just_now: "Just now", "刚刚", "Ahora mismo", "Az önce", "Μόλις τώρα",
+        time_minute_one: "1 minute ago", "1 分钟前", "Hace 1 minuto", "1 dakika önce", "Πριν από 1 λεπτό",
+        time_minute_other: "{} minutes ago", "{} 分钟前", "Hace {} minutos", "{} dakika önce", "Πριν από {} λεπτά",
+        time_hour_one: "1 hour ago", "1 小时前", "Hace 1 hora", "1 saat önce", "Πριν από 1 ώρα",
+        time_hour_other: "{} hours ago", "{} 小时前", "Hace {} horas", "{} saat önce", "Πριν από {} ώρες",
+        time_day_one: "1 day ago", "1 天前", "Hace 1 día", "1 gün önce", "Πριν από 1 ημέρα",
+        time_day_other: "{} days ago", "{} 天前", "Hace {} días", "{} gün önce", "Πριν από {} ημέρες",
+        time_week_one: "1 week ago", "1 周前", "Hace 1 semana", "1 hafta önce", "Πριν από 1 εβδομάδα",
+        time_week_other: "{} weeks ago", "{} 周前", "Hace {} semanas", "{} hafta önce", "Πριν από {} εβδομάδες",
+        time_month_one: "1 month ago", "1 个月前", "Hace 1 mes", "1 ay önce", "Πριν από 1 μήνα",
+        time_month_other: "{} months ago", "{} 个月前", "Hace {} meses", "{} ay önce", "Πριν από {} μήνες",
+        time_year_one: "1 year ago", "1 年前", "Hace 1 año", "1 yıl önce", "Πριν από 1 χρόνο",
+        time_year_other: "{} years ago", "{} 年前", "Hace {} años", "{} yıl önce", "Πριν από {} χρόνια",
     }
 }
 
