@@ -1,7 +1,7 @@
 //! Languages, detection, and the catalogs behind every string the user reads.
 //!
 //! The catalog is a plain Rust struct of `&'static str` fields — one file per
-//! zone under [`catalog`], with the four translations side by side. That buys
+//! zone under [`catalog`], with the translations side by side. That buys
 //! three things no runtime table does:
 //!
 //! - A key that is missing or misspelled does not compile (`E0063` / `E0560`).
@@ -13,7 +13,7 @@
 //! `AppConfig::language` is `Option<Language>`, and `None` means "whatever the
 //! OS says", which is what an upgraded config with no `language` key means too.
 //! [`resolve`] turns that into the language actually in use, so the selector can
-//! offer Sistema/System/Sistema without storing a fourth variant or migrating
+//! offer Sistema/System/Sistema without storing an extra variant or migrating
 //! anybody's config.
 
 use std::fmt::Display;
@@ -27,7 +27,7 @@ pub use strings::Strings;
 /// A language the app can be shown in.
 ///
 /// Serialized as its BCP-47 primary subtag, so `config.json` carries `"en"`,
-/// `"zh"`, `"es"` or `"tr"` — stable identifiers that survive reordering this enum.
+/// `"zh"`, `"es"`, `"tr"` or `"de"` — stable identifiers that survive reordering this enum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
@@ -35,6 +35,7 @@ pub enum Language {
     Zh,
     Es,
     Tr,
+    De,
 }
 
 impl Language {
@@ -44,7 +45,7 @@ impl Language {
     /// fails to compile in [`Language::tag`], [`Language::native_label`] and
     /// [`strings::for_language`], and this list is the one place left to update
     /// by hand (`the_selector_lists_every_language` fails if you forget).
-    pub const ALL: [Language; 4] = [Language::En, Language::Zh, Language::Es, Language::Tr];
+    pub const ALL: [Language; 5] = [Language::En, Language::Zh, Language::Es, Language::Tr, Language::De];
 
     /// The identifier used in `config.json` and in the telemetry payload.
     pub const fn tag(self) -> &'static str {
@@ -53,6 +54,7 @@ impl Language {
             Language::Zh => "zh",
             Language::Es => "es",
             Language::Tr => "tr",
+            Language::De => "de",
         }
     }
 
@@ -67,16 +69,17 @@ impl Language {
             Language::Zh => "简体中文",
             Language::Es => "Español",
             Language::Tr => "Türkçe",
+            Language::De => "Deutsch",
         }
     }
 
     /// Maps an OS locale (`es-AR`, `zh_CN.UTF-8`, `en_US`, `es`) to a catalog.
     ///
-    /// Only the primary subtag decides: the catalogs are language-neutral, so
+    /// Only the primary subtag decides: regional variants share a catalog, so
     /// `es-AR` and `es-ES` both land on `Es`. Chinese has one catalog for now —
     /// Simplified — so `zh-TW` lands there too rather than falling back to
-    /// English, which would be worse for a Traditional reader than Simplified
-    /// text. Returns `None` for a language the app does not speak.
+    /// English. Regional variants share the same catalog.
+    /// Returns `None` for a language the app does not speak.
     pub fn from_bcp47(locale: &str) -> Option<Self> {
         // A POSIX locale is `language[_TERRITORY][.CODESET][@MODIFIER]`, and its
         // separator is not always the `_` BCP-47 uses: `es.UTF-8` carries no
@@ -97,6 +100,7 @@ impl Language {
             "zh" => Some(Language::Zh),
             "es" => Some(Language::Es),
             "tr" => Some(Language::Tr),
+            "de" => Some(Language::De),
             _ => None,
         }
     }
@@ -226,7 +230,7 @@ mod tests {
         // `tag`, `native_label` and `for_language`, but `ALL` would silently miss it.
         assert_eq!(
             Language::ALL.len(),
-            4,
+            5,
             "a language was added or removed: update Language::ALL and this count"
         );
         for language in Language::ALL {
@@ -254,6 +258,8 @@ mod tests {
     #[test]
     fn a_regional_locale_maps_to_its_language() {
         for (locale, expected) in [
+            ("de-DE", Language::De),
+            ("de_DE.UTF-8", Language::De),
             ("tr-TR", Language::Tr),
             ("tr_TR.UTF-8", Language::Tr),
             ("es-AR", Language::Es),
@@ -279,7 +285,7 @@ mod tests {
 
     #[test]
     fn an_unsupported_locale_is_none() {
-        for locale in ["pt-BR", "de_DE.UTF-8", "", "   ", "klingon"] {
+        for locale in ["xx-YY", "xx_YY.UTF-8", "", "   ", "klingon"] {
             assert_eq!(Language::from_bcp47(locale), None, "locale {locale}");
         }
     }
@@ -289,8 +295,8 @@ mod tests {
     /// cannot be driven from a test. The old name claimed more than that.
     #[test]
     fn an_unsupported_locale_is_not_a_language() {
-        assert_eq!(Language::from_bcp47("pt-BR"), None);
-        assert_eq!(Language::from_bcp47("pt-BR").unwrap_or(Language::En), Language::En);
+        assert_eq!(Language::from_bcp47("xx-YY"), None);
+        assert_eq!(Language::from_bcp47("xx-YY").unwrap_or(Language::En), Language::En);
     }
 
     #[test]
