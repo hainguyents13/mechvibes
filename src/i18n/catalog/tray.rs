@@ -35,28 +35,28 @@ zone! {
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     TrayStrings {
         // ---- The menu ----
-        show: "Show {}", "显示 {}", "Mostrar {}", "{} penceresini göster",
-        mute_sounds: "Mute sounds", "静音音效", "Silenciar sonidos", "Sesleri kapat",
+        show: "Show {}", "显示 {}", "Mostrar {}", "{} penceresini göster", "Mostrar {}",
+        mute_sounds: "Mute sounds", "静音音效", "Silenciar sonidos", "Sesleri kapat", "Silenciar sons",
         // "Mood" is the name of the page this mutes, so it follows that page's
         // translation (`nav.mood`) rather than inventing a second one.
-        mute_mood: "Mute Mood", "静音氛围", "Silenciar ambiente", "Ortam seslerini kapat",
+        mute_mood: "Mute Mood", "静音氛围", "Silenciar ambiente", "Ortam seslerini kapat", "Silenciar sons ambientes",
         // These three name other people's products: the proper nouns stay as
         // they are in every language and only the noun around them is
         // translated.
-        github: "GitHub Repository", "GitHub 仓库", "Repositorio de GitHub", "GitHub deposu",
-        discord: "Discord Community", "Discord 社区", "Comunidad de Discord", "Discord topluluğu",
-        website: "Official Website", "官方网站", "Sitio web oficial", "Resmî web sitesi",
-        exit: "Exit", "退出", "Salir", "Çıkış",
+        github: "GitHub Repository", "GitHub 仓库", "Repositorio de GitHub", "GitHub deposu", "Repositório no GitHub",
+        discord: "Discord Community", "Discord 社区", "Comunidad de Discord", "Discord topluluğu", "Comunidade no Discord",
+        website: "Official Website", "官方网站", "Sitio web oficial", "Resmî web sitesi", "Site oficial",
+        exit: "Exit", "退出", "Salir", "Çıkış", "Sair",
 
         // ---- The theme file dialogs ----
         // A dialog title is a sentence in its own right, not a word borrowed
         // from the page that opened it: "Share" and "Import" are buttons, these
         // say what the OS window is for.
-        dialog_save_theme: "Save theme", "保存主题", "Guardar tema", "Temayı kaydet",
-        dialog_import_theme: "Import theme", "导入主题", "Importar tema", "Temayı içe aktar",
+        dialog_save_theme: "Save theme", "保存主题", "Guardar tema", "Temayı kaydet", "Salvar tema",
+        dialog_import_theme: "Import theme", "导入主题", "Importar tema", "Temayı içe aktar", "Importar tema",
         // The file-type filter the dialog lists. It names the app's own theme
         // file, so the brand stays and the noun is translated.
-        dialog_theme_files: "Mechvibes theme", "Mechvibes 主题", "Tema de Mechvibes", "Mechvibes teması",
+        dialog_theme_files: "Mechvibes theme", "Mechvibes 主题", "Tema de Mechvibes", "Mechvibes teması", "Tema do Mechvibes",
 
         // ---- The macOS permission rows ----
         // Two lines in the tray menu that say whether Accessibility and Input
@@ -66,11 +66,11 @@ zone! {
         // inside the granted sentence that is drawn green: it is its own key so
         // the colour never has to guess what a translation put where, and it has
         // to end that sentence (`every_language_ends_...` below).
-        accessibility: "Accessibility", "辅助功能", "Accesibilidad", "Erişilebilirlik",
-        input_monitoring: "Input Monitoring", "输入监控", "Monitoreo de entrada", "Giriş izleme",
-        permission_granted: "{}: Granted", "{}：已授权", "{}: Concedido", "{}: İzin verildi",
-        permission_grant: "Grant {}…", "授予{}权限…", "Conceder {}…", "{} izni ver…",
-        permission_granted_word: "Granted", "已授权", "Concedido", "İzin verildi",
+        accessibility: "Accessibility", "辅助功能", "Accesibilidad", "Erişilebilirlik", "Acessibilidade",
+        input_monitoring: "Input Monitoring", "输入监控", "Monitoreo de entrada", "Giriş izleme", "Monitoramento de Entrada",
+        permission_granted: "{}: Granted", "{}：已授权", "{}: Concedido", "{}: İzin verildi", "{}: Permitido",
+        permission_grant: "Grant {}…", "授予{}权限…", "Conceder {}…", "{} izni ver…", "Permitir {}…",
+        permission_granted_word: "Granted", "已授权", "Concedido", "İzin verildi", "Permitido",
     }
 }
 

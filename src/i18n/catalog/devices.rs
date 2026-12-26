@@ -28,54 +28,54 @@ zone! {
     /// See the module comment.
     DevicesStrings {
         // ----- The selectors' own labels and descriptions -----
-        audio_output_label: "Audio Output Device", "音频输出设备", "Dispositivo de salida de audio", "Ses çıkış aygıtı",
-        audio_output_description: "Select the audio device for soundpack playback", "选择用于音效包播放的音频设备", "Elige el dispositivo de audio para reproducir paquetes de sonido", "Ses paketlerinin çalınacağı ses aygıtını seçin",
-        keyboard_devices_label: "Keyboard Devices", "键盘设备", "Dispositivos de teclado", "Klavyeler",
-        keyboard_devices_description: "Select which keyboards should generate sound effects", "选择哪些键盘应产生音效", "Elige qué teclados deben generar efectos de sonido", "Hangi klavyelerin ses efekti üreteceğini seçin",
-        mouse_devices_label: "Mouse Devices", "鼠标设备", "Dispositivos de ratón", "Fareler",
-        mouse_devices_description: "Select which mice should generate sound effects", "选择哪些鼠标应产生音效", "Elige qué ratones deben generar efectos de sonido", "Hangi farelerin ses efekti üreteceğini seçin",
+        audio_output_label: "Audio Output Device", "音频输出设备", "Dispositivo de salida de audio", "Ses çıkış aygıtı", "Saída de áudio",
+        audio_output_description: "Select the audio device for soundpack playback", "选择用于音效包播放的音频设备", "Elige el dispositivo de audio para reproducir paquetes de sonido", "Ses paketlerinin çalınacağı ses aygıtını seçin", "Escolha o dispositivo de áudio para reproduzir os pacotes de sons",
+        keyboard_devices_label: "Keyboard Devices", "键盘设备", "Dispositivos de teclado", "Klavyeler", "Teclados",
+        keyboard_devices_description: "Select which keyboards should generate sound effects", "选择哪些键盘应产生音效", "Elige qué teclados deben generar efectos de sonido", "Hangi klavyelerin ses efekti üreteceğini seçin", "Escolha quais teclados devem emitir sons",
+        mouse_devices_label: "Mouse Devices", "鼠标设备", "Dispositivos de ratón", "Fareler", "Mouses",
+        mouse_devices_description: "Select which mice should generate sound effects", "选择哪些鼠标应产生音效", "Elige qué ratones deben generar efectos de sonido", "Hangi farelerin ses efekti üreteceğini seçin", "Escolha quais mouses devem emitir sons",
 
         // ----- The list itself -----
-        refresh_device_list: "Refresh device list", "刷新设备列表", "Actualizar la lista de dispositivos", "Aygıt listesini yenile",
-        loading_devices: "Loading devices...", "正在加载设备…", "Cargando dispositivos…", "Aygıtlar yükleniyor...",
-        system_default: "System Default", "系统默认", "Predeterminado del sistema", "Sistem varsayılanı",
-        system_default_hint: "Use system default audio device", "使用系统默认音频设备", "Usar el dispositivo de audio predeterminado del sistema", "Sistemin varsayılan ses aygıtını kullan",
-        unknown_device: "Unknown Device", "未知设备", "Dispositivo desconocido", "Bilinmeyen aygıt",
-        default_badge: "Default", "默认", "Predeterminado", "Varsayılan",
-        available_badge: "Available", "可用", "Disponible", "Kullanılabilir",
-        device_id: "Device ID: {}", "设备 ID：{}", "ID del dispositivo: {}", "Aygıt kimliği: {}",
-        no_audio_devices: "No audio devices found", "未找到音频设备", "No se encontraron dispositivos de audio", "Ses aygıtı bulunamadı",
-        no_keyboard_devices: "No keyboard devices found", "未找到键盘设备", "No se encontraron dispositivos de teclado", "Klavye bulunamadı",
-        no_mouse_devices: "No mouse devices found", "未找到鼠标设备", "No se encontraron dispositivos de ratón", "Fare bulunamadı",
+        refresh_device_list: "Refresh device list", "刷新设备列表", "Actualizar la lista de dispositivos", "Aygıt listesini yenile", "Atualizar lista de dispositivos",
+        loading_devices: "Loading devices...", "正在加载设备…", "Cargando dispositivos…", "Aygıtlar yükleniyor...", "Carregando dispositivos...",
+        system_default: "System Default", "系统默认", "Predeterminado del sistema", "Sistem varsayılanı", "Padrão do sistema",
+        system_default_hint: "Use system default audio device", "使用系统默认音频设备", "Usar el dispositivo de audio predeterminado del sistema", "Sistemin varsayılan ses aygıtını kullan", "Usar o dispositivo de áudio padrão do sistema",
+        unknown_device: "Unknown Device", "未知设备", "Dispositivo desconocido", "Bilinmeyen aygıt", "Dispositivo desconhecido",
+        default_badge: "Default", "默认", "Predeterminado", "Varsayılan", "Padrão",
+        available_badge: "Available", "可用", "Disponible", "Kullanılabilir", "Disponível",
+        device_id: "Device ID: {}", "设备 ID：{}", "ID del dispositivo: {}", "Aygıt kimliği: {}", "ID do dispositivo: {}",
+        no_audio_devices: "No audio devices found", "未找到音频设备", "No se encontraron dispositivos de audio", "Ses aygıtı bulunamadı", "Nenhum dispositivo de áudio encontrado",
+        no_keyboard_devices: "No keyboard devices found", "未找到键盘设备", "No se encontraron dispositivos de teclado", "Klavye bulunamadı", "Nenhum teclado encontrado",
+        no_mouse_devices: "No mouse devices found", "未找到鼠标设备", "No se encontraron dispositivos de ratón", "Fare bulunamadı", "Nenhum mouse encontrado",
         // The `⚠️` / `ℹ️` that prefix these on screen stay at the call site.
-        selection_unavailable: "Selected device may not be available. Audio may not work properly.", "所选设备可能不可用。音频可能无法正常工作。", "Es posible que el dispositivo seleccionado no esté disponible. El audio podría no funcionar bien.", "Seçilen aygıt kullanılamıyor olabilir. Ses düzgün çalışmayabilir.",
-        linux_click_refresh: "Linux: Click refresh to load available devices. This may briefly interrupt audio playback due to ALSA device enumeration.", "Linux：点击刷新以加载可用设备。由于 ALSA 设备枚举，音频播放可能会短暂中断。", "Linux: pulsa actualizar para cargar los dispositivos disponibles. La reproducción de audio puede interrumpirse brevemente por la enumeración de dispositivos de ALSA.", "Linux: Kullanılabilir aygıtları yüklemek için Yenile’ye tıklayın. ALSA aygıtları listelerken ses kısa süreliğine kesilebilir.",
-        linux_refresh_warning: "Linux: Refresh button will briefly interrupt audio playback (ALSA limitation).", "Linux：刷新按钮会短暂中断音频播放（ALSA 的限制）。", "Linux: el botón de actualizar interrumpirá brevemente la reproducción de audio (limitación de ALSA).", "Linux: ALSA kısıtlaması nedeniyle Yenile’ye tıkladığınızda ses kısa süreliğine kesilir.",
+        selection_unavailable: "Selected device may not be available. Audio may not work properly.", "所选设备可能不可用。音频可能无法正常工作。", "Es posible que el dispositivo seleccionado no esté disponible. El audio podría no funcionar bien.", "Seçilen aygıt kullanılamıyor olabilir. Ses düzgün çalışmayabilir.", "O dispositivo selecionado pode estar indisponível. O áudio pode não funcionar corretamente.",
+        linux_click_refresh: "Linux: Click refresh to load available devices. This may briefly interrupt audio playback due to ALSA device enumeration.", "Linux：点击刷新以加载可用设备。由于 ALSA 设备枚举，音频播放可能会短暂中断。", "Linux: pulsa actualizar para cargar los dispositivos disponibles. La reproducción de audio puede interrumpirse brevemente por la enumeración de dispositivos de ALSA.", "Linux: Kullanılabilir aygıtları yüklemek için Yenile’ye tıklayın. ALSA aygıtları listelerken ses kısa süreliğine kesilebilir.", "Linux: clique em Atualizar para carregar os dispositivos disponíveis. A listagem de dispositivos pelo ALSA pode interromper o áudio por um instante.",
+        linux_refresh_warning: "Linux: Refresh button will briefly interrupt audio playback (ALSA limitation).", "Linux：刷新按钮会短暂中断音频播放（ALSA 的限制）。", "Linux: el botón de actualizar interrumpirá brevemente la reproducción de audio (limitación de ALSA).", "Linux: ALSA kısıtlaması nedeniyle Yenile’ye tıkladığınızda ses kısa süreliğine kesilir.", "Linux: o botão Atualizar interrompe o áudio por um instante devido a uma limitação do ALSA.",
 
         // ----- Errors the selector shows in place -----
         // Only the sentence is catalogued: the reason inside it comes from the
         // device layers and still describes itself in English (see the Errors
         // zone, which will own those strings).
-        load_audio_failed: "Failed to load audio devices: {}", "加载音频设备失败：{}", "No se pudieron cargar los dispositivos de audio: {}", "Ses aygıtları yüklenemedi: {}",
-        load_input_failed: "Failed to load input devices: {}", "加载输入设备失败：{}", "No se pudieron cargar los dispositivos de entrada: {}", "Giriş aygıtları yüklenemedi: {}",
+        load_audio_failed: "Failed to load audio devices: {}", "加载音频设备失败：{}", "No se pudieron cargar los dispositivos de audio: {}", "Ses aygıtları yüklenemedi: {}", "Falha ao carregar dispositivos de áudio: {}",
+        load_input_failed: "Failed to load input devices: {}", "加载输入设备失败：{}", "No se pudieron cargar los dispositivos de entrada: {}", "Giriş aygıtları yüklenemedi: {}", "Falha ao carregar dispositivos de entrada: {}",
 
         // ----- The grammar: nouns in a sentence, lower-case in Spanish -----
-        keyboard_one: "Keyboard", "键盘", "teclado", "klavye",
-        keyboard_other: "Keyboards", "键盘", "teclados", "klavye",
-        mouse_one: "Mouse", "鼠标", "ratón", "fare",
-        mouse_other: "Mice", "鼠标", "ratones", "fare",
+        keyboard_one: "Keyboard", "键盘", "teclado", "klavye", "teclado",
+        keyboard_other: "Keyboards", "键盘", "teclados", "klavye", "teclados",
+        mouse_one: "Mouse", "鼠标", "ratón", "fare", "mouse",
+        mouse_other: "Mice", "鼠标", "ratones", "fare", "mouses",
         // Turkish uses bare nouns after numerals. Both nouns take -ler after Tüm.
-        all_devices: "All {}", "全部{}", "Todos los {}", "Tüm {}ler",
+        all_devices: "All {}", "全部{}", "Todos los {}", "Tüm {}ler", "Todos os {}",
         // A count and a noun, and the adjective in the Spanish column would have
         // to agree with the noun's number, which one template cannot do. The
         // Spanish wording is a label instead ("Selección: 2 teclados"), so the
         // template holds the count and the noun and nothing that inflects.
-        selected_summary: "{} {} Selected", "已选择 {} 个{}", "Selección: {} {}", "{} {} seçili",
+        selected_summary: "{} {} Selected", "已选择 {} 个{}", "Selección: {} {}", "{} {} seçili", "Seleção: {} {}",
 
         // ----- The device-type line under a device's name: a stand-alone label -----
-        type_keyboard: "Keyboard", "键盘", "Teclado", "Klavye",
-        type_mouse: "Mouse", "鼠标", "Ratón", "Fare",
-        type_unknown: "Unknown", "未知", "Desconocido", "Bilinmiyor",
+        type_keyboard: "Keyboard", "键盘", "Teclado", "Klavye", "Teclado",
+        type_mouse: "Mouse", "鼠标", "Ratón", "Fare", "Mouse",
+        type_unknown: "Unknown", "未知", "Desconocido", "Bilinmiyor", "Desconhecido",
     }
 }
 
@@ -193,6 +193,9 @@ mod tests {
         assert_eq!(two, "2 Mice Selected");
         assert_eq!(fill(TR.selected_summary, &[&2, &plural(TR.keyboard_one, TR.keyboard_other, 2)]), "2 klavye seçili");
         assert_eq!(fill(TR.selected_summary, &[&2, &plural(TR.mouse_one, TR.mouse_other, 2)]), "2 fare seçili");
+        assert_eq!(fill(PT.selected_summary, &[&1, &plural(PT.mouse_one, PT.mouse_other, 1)]), "Seleção: 1 mouse");
+        assert_eq!(fill(PT.selected_summary, &[&2, &plural(PT.keyboard_one, PT.keyboard_other, 2)]), "Seleção: 2 teclados");
+        assert_eq!(fill(PT.all_devices, &[&PT.mouse_other]), "Todos os mouses");
         let spanish_one = fill(ES.selected_summary, &[&1, &plural(ES.mouse_one, ES.mouse_other, 1)]);
         let spanish_two = fill(ES.selected_summary, &[&2, &plural(ES.mouse_one, ES.mouse_other, 2)]);
         assert_eq!(spanish_one, "Selección: 1 ratón");

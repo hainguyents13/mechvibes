@@ -11,33 +11,33 @@ zone! {
     /// verifies coverage: a key nobody reads means a screen that still holds a
     /// literal.
     CommonStrings {
-        cancel: "Cancel", "取消", "Cancelar", "İptal",
-        save: "Save", "保存", "Guardar", "Kaydet",
-        delete: "Delete", "删除", "Eliminar", "Sil",
-        add: "Add", "添加", "Añadir", "Ekle",
-        close: "Close", "关闭", "Cerrar", "Kapat",
-        rename: "Rename", "重命名", "Renombrar", "Yeniden adlandır",
-        refresh: "Refresh", "刷新", "Actualizar", "Yenile",
-        retry: "Retry", "重试", "Reintentar", "Tekrar dene",
-        unknown: "Unknown", "未知", "Desconocido", "Bilinmiyor",
-        error: "Error", "错误", "Error", "Hata",
-        undo: "Undo", "撤销", "Deshacer", "Geri al",
+        cancel: "Cancel", "取消", "Cancelar", "İptal", "Cancelar",
+        save: "Save", "保存", "Guardar", "Kaydet", "Salvar",
+        delete: "Delete", "删除", "Eliminar", "Sil", "Excluir",
+        add: "Add", "添加", "Añadir", "Ekle", "Adicionar",
+        close: "Close", "关闭", "Cerrar", "Kapat", "Fechar",
+        rename: "Rename", "重命名", "Renombrar", "Yeniden adlandır", "Renomear",
+        refresh: "Refresh", "刷新", "Actualizar", "Yenile", "Atualizar",
+        retry: "Retry", "重试", "Reintentar", "Tekrar dene", "Tentar novamente",
+        unknown: "Unknown", "未知", "Desconocido", "Bilinmiyor", "Desconhecido",
+        error: "Error", "错误", "Error", "Hata", "Erro",
+        undo: "Undo", "撤销", "Deshacer", "Geri al", "Desfazer",
         // The fill controls: a shape is either a solid colour or an image, and
         // the same two words label that choice on every screen that has one.
-        color: "Color", "颜色", "Color", "Renk",
-        image: "Image", "图片", "Imagen", "Görsel",
-        pick_a_color: "Pick a color", "选择颜色", "Elige un color", "Renk seç",
-        pick_an_image: "Pick an image", "选择图片", "Elige una imagen", "Görsel seç",
+        color: "Color", "颜色", "Color", "Renk", "Cor",
+        image: "Image", "图片", "Imagen", "Görsel", "Imagem",
+        pick_a_color: "Pick a color", "选择颜色", "Elige un color", "Renk seç", "Escolher uma cor",
+        pick_an_image: "Pick an image", "选择图片", "Elige una imagen", "Görsel seç", "Escolher uma imagem",
         // The macOS MechvibesDX cleanup question: asked once at first start,
         // outside any component, so it reads the saved language directly.
         #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-        mechvibesdx_cleanup_question: "MechvibesDX is now Mechvibes, and the old MechvibesDX app is still in your Applications folder.\n\nMove it to the Trash? Your settings and sound packs stay.", "MechvibesDX 现已更名为 Mechvibes，旧的 MechvibesDX 应用仍在你的“应用程序”文件夹中。\n\n要移到废纸篓吗？你的设置和音效包会保留。", "MechvibesDX ahora es Mechvibes, y la app MechvibesDX anterior sigue en tu carpeta Aplicaciones.\n\n¿La muevo a la Papelera? Tus ajustes y paquetes de sonido se quedan.", "MechvibesDX artık Mechvibes adını taşıyor. Eski MechvibesDX uygulaması hâlâ Uygulamalar klasörünüzde.\n\nÇöp Sepeti’ne taşınsın mı? Ayarlarınız ve ses paketleriniz korunacak.",
+        mechvibesdx_cleanup_question: "MechvibesDX is now Mechvibes, and the old MechvibesDX app is still in your Applications folder.\n\nMove it to the Trash? Your settings and sound packs stay.", "MechvibesDX 现已更名为 Mechvibes，旧的 MechvibesDX 应用仍在你的“应用程序”文件夹中。\n\n要移到废纸篓吗？你的设置和音效包会保留。", "MechvibesDX ahora es Mechvibes, y la app MechvibesDX anterior sigue en tu carpeta Aplicaciones.\n\n¿La muevo a la Papelera? Tus ajustes y paquetes de sonido se quedan.", "MechvibesDX artık Mechvibes adını taşıyor. Eski MechvibesDX uygulaması hâlâ Uygulamalar klasörünüzde.\n\nÇöp Sepeti’ne taşınsın mı? Ayarlarınız ve ses paketleriniz korunacak.", "O MechvibesDX agora se chama Mechvibes. A versão antiga do MechvibesDX ainda está na pasta Aplicativos.\n\nDeseja movê-la para o Lixo? Suas configurações e seus pacotes de sons serão mantidos.",
         #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-        mechvibesdx_cleanup_failed: "Mechvibes could not move the old app. You can drag MechvibesDX from your Applications folder to the Trash.", "Mechvibes 无法移动旧应用。你可以把 MechvibesDX 从“应用程序”文件夹拖到废纸篓。", "Mechvibes no pudo mover la app anterior. Puedes arrastrar MechvibesDX de tu carpeta Aplicaciones a la Papelera.", "Mechvibes eski uygulamayı taşıyamadı. MechvibesDX’i Uygulamalar klasöründen Çöp Sepeti’ne sürükleyebilirsiniz.",
+        mechvibesdx_cleanup_failed: "Mechvibes could not move the old app. You can drag MechvibesDX from your Applications folder to the Trash.", "Mechvibes 无法移动旧应用。你可以把 MechvibesDX 从“应用程序”文件夹拖到废纸篓。", "Mechvibes no pudo mover la app anterior. Puedes arrastrar MechvibesDX de tu carpeta Aplicaciones a la Papelera.", "Mechvibes eski uygulamayı taşıyamadı. MechvibesDX’i Uygulamalar klasöründen Çöp Sepeti’ne sürükleyebilirsiniz.", "O Mechvibes não conseguiu mover o aplicativo antigo. Você pode arrastar o MechvibesDX da pasta Aplicativos para o Lixo.",
         // The Windows WebView2 notice: shown before the window exists, when the
         // runtime that draws it is missing, so it reads the saved language
         // directly. Both `{}` are the app name.
         #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
-        webview2_missing_question: "{} needs Microsoft Edge WebView2 Runtime to show its window, and it is not installed on this PC.\n\nDownload it from Microsoft now? When it is installed, open {} again.", "{} 需要 Microsoft Edge WebView2 Runtime 才能显示窗口，但这台电脑上没有安装。\n\n现在从 Microsoft 下载吗？安装完成后，请重新打开 {}。", "{} necesita Microsoft Edge WebView2 Runtime para mostrar su ventana, y no está instalado en este PC.\n\n¿Descargarlo ahora desde Microsoft? Cuando esté instalado, vuelve a abrir {}.", "{} penceresini görüntülemek için gereken Microsoft Edge WebView2 Runtime bu bilgisayarda yüklü değil.\n\nŞimdi Microsoft’tan indirilsin mi? Yükleme tamamlanınca {} uygulamasını yeniden açın.",
+        webview2_missing_question: "{} needs Microsoft Edge WebView2 Runtime to show its window, and it is not installed on this PC.\n\nDownload it from Microsoft now? When it is installed, open {} again.", "{} 需要 Microsoft Edge WebView2 Runtime 才能显示窗口，但这台电脑上没有安装。\n\n现在从 Microsoft 下载吗？安装完成后，请重新打开 {}。", "{} necesita Microsoft Edge WebView2 Runtime para mostrar su ventana, y no está instalado en este PC.\n\n¿Descargarlo ahora desde Microsoft? Cuando esté instalado, vuelve a abrir {}.", "{} penceresini görüntülemek için gereken Microsoft Edge WebView2 Runtime bu bilgisayarda yüklü değil.\n\nŞimdi Microsoft’tan indirilsin mi? Yükleme tamamlanınca {} uygulamasını yeniden açın.", "O {} precisa do Microsoft Edge WebView2 Runtime para exibir a janela, mas ele não está instalado neste computador.\n\nBaixar agora do site da Microsoft? Após a instalação, abra o {} novamente.",
     }
 }
